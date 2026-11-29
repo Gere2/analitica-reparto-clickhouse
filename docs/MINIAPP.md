@@ -62,8 +62,9 @@ The browser sends only identifiers and quantities. **The API computes the price 
 | Response | Meaning |
 |---|---|
 | 202 | Order accepted into the queue. Returns `run_id`, `order_id` and `amount_minor` |
-| 200 | Retry of an order that was already accepted |
+| 200 | Same accepted checkout in the active run, including customer, session, timestamp, restaurant and basket |
 | 400 | Basket or identifiers not valid for the catalog |
+| 409 | An existing order ID was submitted with different, otherwise valid checkout details |
 | 409 `no_customer_run` | No customer simulation is running; nothing was created |
 
 A purchase produces three records, in the same queue commit:

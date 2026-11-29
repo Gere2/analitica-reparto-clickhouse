@@ -5,8 +5,10 @@ import tempfile
 import time
 import unittest
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
+from unittest.mock import Mock, patch
 
 from atlas.contract import validate
 from atlas.store import Conflict, Full, Store
@@ -24,7 +26,7 @@ class KafkaIngestionTests(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.path = Path(tmp.name)
-        self.open_store = lambda path=self.path: KafkaStore(path, brokers, max_pending=2, topic=topic)
+        self.open_store = lambda path=self.path, max_pending=2: KafkaStore(path, brokers, max_pending=max_pending, topic=topic)
         admin = AdminClient({'bootstrap.servers': brokers})
         self.addCleanup(lambda: admin.delete_topics([topic])[topic].result())
         self.store = None
@@ -69,6 +71,77 @@ class KafkaIngestionTests(unittest.TestCase):
         self.assertEqual(self.store.status()['published'], 2)
         self.assertEqual(self.store.pending(5000), [])
         self.assertEqual(self.store.accept([events[0], events[0]])['duplicates'], 2)
+
+    def test_transient_commit_timeout_resumes_the_same_transaction(self):
+        from confluent_kafka import KafkaError, KafkaException
+        self.store = self.open_store()
+        producer = self.store.producer
+        client = Mock(wraps=producer)
+        timeout = KafkaException(KafkaError(KafkaError._TIMED_OUT, retriable=True))
+        def commit(timeout_seconds):
+            if client.commit_transaction.call_count == 1:
+                raise timeout
+            return producer.commit_transaction(timeout_seconds)
+        client.commit_transaction.side_effect = commit
+        self.store.producer = client
+
+        event = validate(sample())
+        self.assertEqual(self.store.accept([event])['accepted'], 1)
+        client.begin_transaction.assert_called_once()
+        client.produce.assert_called_once()
+        self.assertEqual(client.commit_transaction.call_count, 2)
+        rows = self.read()
+        self.assertEqual([json.loads(raw)['event_id'] for _, raw in rows], [event['event_id']])
+        self.store.published([seq for seq, _ in rows])
+        self.assertEqual(self.store.accept([event])['duplicates'], 1)
+        self.assertEqual(self.store.status()['published'], 1)
+
+    @unittest.skipUnless(os.environ.get('ATLAS_TEST_CLICKHOUSE_URL'), 'Requires a disposable ClickHouse instance')
+    def test_manual_checkout_recovers_after_two_destination_tables_were_written(self):
+        from atlas.clickhouse import ClickHouse
+        from atlas.commerce import CommerceEngine
+        from atlas.server import Publisher
+        from test_miniapp import catalog, request
+
+        ch = ClickHouse()
+        ch.url = os.environ['ATLAS_TEST_CLICKHOUSE_URL'].rstrip('/')
+        ch.init()
+        at = datetime.now(timezone.utc)
+        engine = CommerceEngine(str(uuid4()), at, 1, 1, 42, catalog(), 'policy')
+        body = request()
+        events = engine.manual_checkout(body, at)
+        self.store = self.open_store(max_pending=3)
+        self.assertEqual(self.store.accept(events)['accepted'], 3)
+        self.read()
+        execute = ch.execute
+
+        def fail_order_insert(sql, params=None):
+            if sql.startswith('INSERT INTO delivery_atlas.order_events '):
+                raise OSError('simulated failure on the last INSERT')
+            return execute(sql, params)
+
+        def logical_rows():
+            counts = []
+            for event in events:
+                table = event.get('_stream', 'app_events')
+                rows = ch.query('SELECT count() AS n FROM delivery_atlas.' + table +
+                                ' FINAL WHERE event_id={id:UUID}', {'param_id': event['event_id']})
+                counts.append(int(rows[0]['n']))
+            return counts
+
+        with patch.object(ch, 'execute', side_effect=fail_order_insert):
+            with self.assertRaisesRegex(OSError, 'last INSERT'):
+                Publisher(self.store, ch).once()
+        self.assertEqual(logical_rows(), [1, 1, 0])
+        self.assertEqual(self.store.status()['pending'], 3)
+        self.close_store()
+
+        self.store = self.open_store(max_pending=3)
+        self.read()
+        self.assertTrue(Publisher(self.store, ch).once())
+        self.assertEqual(logical_rows(), [1, 1, 1])
+        self.assertEqual(self.store.status()['pending'], 0)
+        self.assertEqual(self.store.accept(events)['duplicates'], 3)
 
     def test_migrate_published_pending_and_metadata_once(self):
         legacy = Store(self.path / 'outbox.sqlite')

@@ -15,7 +15,7 @@ from atlas.commerce import CommerceEngine, MANUAL_SOURCE
 from atlas.clickhouse import ClickHouse
 from atlas.server import Publisher, make_handler
 from atlas.simulation import Simulator
-from atlas.store import Store
+from atlas.store import Conflict, Store
 
 WEB = Path(__file__).resolve().parents[1] / 'web'
 
@@ -71,9 +71,19 @@ class ManualCheckoutTests(unittest.TestCase):
     def test_retry_is_idempotent_and_reused_order_id_rejected(self):
         body = request()
         self.assertEqual(len(self.engine.manual_checkout(body, self.at)), 3)
+        equivalent = dict(body, order_id=body['order_id'].upper(),
+                          items=list(reversed(body['items'])), event_time=body['event_time'].replace('+00:00', 'Z'))
+        self.assertEqual(self.engine.manual_checkout(equivalent, self.at), [])
+        changes = [
+            {'checkout_event_id': str(uuid4())}, {'session_id': str(uuid4())}, {'customer_id': str(uuid4())},
+            {'event_time': (self.at - timedelta(seconds=1)).isoformat()},
+            {'items': [{'product_id': 'meal', 'quantity': 1}]},
+            {'restaurant_id': 'other', 'items': [{'product_id': 'foreign', 'quantity': 1}]},
+        ]
+        for change in changes:
+            with self.subTest(change=change), self.assertRaises(Conflict):
+                self.engine.manual_checkout(dict(body, **change), self.at)
         self.assertEqual(self.engine.manual_checkout(body, self.at), [])
-        with self.assertRaises(ValueError):
-            self.engine.manual_checkout(dict(body, checkout_event_id=str(uuid4())), self.at)
         self.assertEqual(len(self.engine.orders), 1)
 
     def test_same_courier_delivers_manual_order_without_touching_ai_customers(self):
@@ -188,6 +198,11 @@ class EndpointTests(unittest.TestCase):
         self.assertEqual((status, data['state'], data['amount_minor']), (202, 'queued', 2450))
         status, data = self.post('/api/checkout', body)
         self.assertEqual((status, data['state']), (200, 'already_accepted'))
+        changed = dict(body, items=[{'product_id': 'meal', 'quantity': 1}])
+        status, _ = self.post('/api/checkout', changed)
+        self.assertEqual(status, 409)
+        status, data = self.post('/api/checkout', body)
+        self.assertEqual((status, data['amount_minor']), (200, 2450))
         self.assertEqual(self.store.status()['accepted'], 3)
         status, _ = self.post('/api/checkout', request(items=[{'product_id': 'foreign', 'quantity': 1}]))
         self.assertEqual(status, 400)

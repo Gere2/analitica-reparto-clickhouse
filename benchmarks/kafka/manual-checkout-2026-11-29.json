@@ -1,0 +1,77 @@
+{
+  "checked_at": "2026-11-29T21:44:55.551440+00:00",
+  "run_id": "c140204c-5bf8-4754-94ba-2062ae1b088e",
+  "order_id": "2a0953e6-3d7c-40df-a445-ebe909e01fb6",
+  "checkout_event_id": "656054b7-b19c-4fa1-8e0f-bae08e0e4e65",
+  "http": {
+    "first": 202,
+    "retry": 200,
+    "changed": 409,
+    "original_again": 200
+  },
+  "click": [
+    {
+      "session_id": "54c008c1-ee79-4994-a214-01a75c493d63",
+      "order_id": "2a0953e6-3d7c-40df-a445-ebe909e01fb6",
+      "source_kind": "demo_live"
+    }
+  ],
+  "purchase": [
+    {
+      "session_id": "54c008c1-ee79-4994-a214-01a75c493d63",
+      "checkout_event_id": "656054b7-b19c-4fa1-8e0f-bae08e0e4e65",
+      "amount_minor": 1756
+    }
+  ],
+  "observed_states": [
+    "created",
+    "preparing",
+    "picked_up",
+    "en_route",
+    "delivered"
+  ],
+  "stored_states": [
+    {
+      "status": "created",
+      "first_at": "2026-11-29 21:43:16.563"
+    },
+    {
+      "status": "preparing",
+      "first_at": "2026-11-29 21:43:26.553"
+    },
+    {
+      "status": "picked_up",
+      "first_at": "2026-11-29 21:43:48.554"
+    },
+    {
+      "status": "en_route",
+      "first_at": "2026-11-29 21:43:54.554"
+    },
+    {
+      "status": "delivered",
+      "first_at": "2026-11-29 21:44:54.555"
+    }
+  ],
+  "gps": {
+    "samples": 49,
+    "couriers": 1,
+    "locations": 47
+  },
+  "seconds_until_delivery_visible": 98.621,
+  "queue": {
+    "conflicts": 1,
+    "duplicates": 0,
+    "requests": 57,
+    "transport": "kafka",
+    "topic": "atlas-checkout-verify-2fecaa67b2524f99b4207a080a3f987e",
+    "accepted": 127,
+    "published": 127,
+    "pending": 0,
+    "max_pending": 200000,
+    "publisher_error": null,
+    "publisher_phase": "reading_queue",
+    "publisher_phase_seconds": 0.08,
+    "last_batch": 3,
+    "last_publish_seconds": 0.167
+  }
+}
