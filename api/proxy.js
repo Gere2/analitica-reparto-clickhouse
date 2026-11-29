@@ -1,5 +1,23 @@
 'use strict';
 const routes = new Set(['simulation','operations','status','track','summary','inventory','catalog','datasets','journey','performance','benchmark','historical','classroom','classroom-order']);
+
+function logFailure(endpoint, reason, upstreamStatus) {
+  console.warn(JSON.stringify({event: 'atlas_proxy_failure', endpoint, reason, upstreamStatus}));
+}
+
+function failureReason(error) {
+  const code = error?.cause?.code || error?.code;
+  if (code === 'ENOTFOUND' || code === 'EAI_AGAIN') return 'dns';
+  if (['AbortError', 'TimeoutError'].includes(error?.name) ||
+      ['ETIMEDOUT', 'UND_ERR_CONNECT_TIMEOUT', 'UND_ERR_HEADERS_TIMEOUT', 'UND_ERR_BODY_TIMEOUT'].includes(code)) return 'timeout';
+  if (error?.name === 'SyntaxError') return 'invalid_json';
+  return 'request_failed';
+}
+
+function unavailable(res) {
+  return res.status(503).json({error:'The demo server is not available. It will be retried.'});
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control','no-store');
   const query = new URL(req.url, 'https://atlas.invalid').searchParams;
@@ -9,11 +27,21 @@ module.exports = async (req, res) => {
   if(!routes.has(endpoint)) return res.status(404).json({error:'Route not available'});
   const origin = process.env.ATLAS_SHARE_ORIGIN;
   const token = process.env.ATLAS_SHARE_TOKEN;
-  if(!origin || !token) return res.status(503).json({error:'The connection to the lab is not configured yet'});
+  if(!origin || !token) {
+    logFailure(endpoint, 'missing_configuration');
+    return res.status(503).json({error:'The connection to the lab is not configured yet'});
+  }
+  let target;
   try {
     const base = new URL(origin);
     if(base.protocol !== 'https:' || !base.hostname.endsWith('.trycloudflare.com')) throw new Error('Invalid origin');
-    const target = new URL('/api/' + endpoint, base);
+    target = new URL('/api/' + endpoint, base);
+  } catch {
+    logFailure(endpoint, 'invalid_origin');
+    return unavailable(res);
+  }
+  let upstreamStatus;
+  try {
     const allowed = new Set(({classroom:['room_id'],track:['run_id','courier_id'],summary:['city_id','source_kind'],journey:['run_id','kind'],benchmark:['workload'],historical:['dataset','period','country','city']})[endpoint]||[]);
     for(const [key,value] of query) {
       if(key==='endpoint') continue;
@@ -38,10 +66,19 @@ module.exports = async (req, res) => {
     }
     const analytical=['journey','performance','benchmark','historical'].includes(endpoint);
     const response = await fetch(target,{method:orderWrite?'POST':'GET',body:payload,headers:{Authorization:'Bearer '+token,...(orderWrite?{'Content-Type':'application/json'}:{})},signal:AbortSignal.timeout(analytical?25000:12000),redirect:'error'});
-    if(['classroom','classroom-order'].includes(endpoint))return res.status(response.status).json(await response.json());
-    if(!response.ok) return res.status(503).json({error:'The demo server is not available. It will be retried.'});
-    res.status(200).json(await response.json());
+    upstreamStatus = response.status;
+    const classroom = endpoint === 'classroom' || endpoint === 'classroom-order';
+    if (!response.ok && !classroom) {
+      logFailure(endpoint, 'upstream_http', upstreamStatus);
+      return unavailable(res);
+    }
+    const data = await response.json();
+    if (classroom && (upstreamStatus === 401 || upstreamStatus === 403 || upstreamStatus >= 500)) {
+      logFailure(endpoint, 'upstream_http', upstreamStatus);
+    }
+    return res.status(classroom ? upstreamStatus : 200).json(data);
   } catch(error) {
-    res.status(503).json({error:'The demo server is not available. It will be retried.'});
+    logFailure(endpoint, failureReason(error), upstreamStatus);
+    return unavailable(res);
   }
 };
