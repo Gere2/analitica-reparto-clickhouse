@@ -19,7 +19,7 @@ Teammate's browser -> web and bounded proxy on Vercel
                    -> local Atlas API -> local ClickHouse
 ```
 
-Event generation, SQLite and ClickHouse remain in Docker on the demo server (Anuar's computer since 21 October; Jere's before). The shared website displays its queries; it does not reproduce separately invented positions. If the computer goes to sleep, Docker stops or the tunnel closes, the website stays published but the data stops updating and a warning is shown.
+The demo server runs Atlas, Kafka and ClickHouse in Docker. Atlas publishes live events to Kafka and consumes them into ClickHouse. The public dashboard reads data from Anuar's server through the tunnel. If the computer goes to sleep, Docker stops or the tunnel closes, the website stays published but the data stops updating and a warning is shown. [Live ingestion with Kafka](KAFKA.md)
 
 The website is visible to anyone who has its link. Vercel and Cloudflare carry **fictional** positions and orders, counts and public catalog data. The massive files and the professor's resources are not published. The gateway token only exists in an ignored local file and in a sensitive environment variable of the function; it is never included in the browser JavaScript.
 
@@ -85,6 +85,26 @@ vercel deploy --prod --scope contrerasgeremi-gmailcoms-projects --yes
 Use `--force` with `env add` when replacing a variable that is already set, and deploy again. Do not pass tokens as arguments or write them to Git. `scripts/build_shared.mjs` prepares the three dashboard files; `.vercelignore` limits the upload to the frontend, function and configuration.
 
 Vercel hosts the website and one function per request. The permanent process and the lab's storage stay outside the [time-limited functions](https://vercel.com/docs/functions/limitations).
+
+## Diagnose a public 503
+
+Check both public data routes. A successful status check returns JSON, and the operations response contains the dashboard data.
+
+```bash
+curl -fsS https://delivery-atlas-demo.vercel.app/api/status
+curl -fsS https://delivery-atlas-demo.vercel.app/api/operations
+```
+
+For a failing request, find the route in the deployment's Vercel runtime logs and look for `atlas_proxy_failure`. Each entry records the API route, a reason and the HTTP status from the tunnel when available. When the connection fails without a specific cause, the proxy checks whether the tunnel hostname exists. Each function instance shares that DNS result for 30 seconds.
+
+| Reason | What to check |
+| --- | --- |
+| `dns` | Check whether the configured tunnel hostname resolves. On Anuar's machine, run `docker compose -f compose.yaml -f compose.share.yaml logs --tail=80 share-tunnel` and compare its current HTTPS address with the deployed origin. |
+| `timeout` | Check the gateway and Atlas response times on the demo server. |
+| `upstream_http` | Read `upstreamStatus`. For 401 or 403, check gateway authentication. For 5xx, inspect the tunnel and gateway logs. |
+| `invalid_json` | Inspect the HTTP status and content type returned by the gateway. A tunnel error page can contain HTML. |
+| `missing_configuration`, `invalid_origin` | Check the deployment's `ATLAS_SHARE_ORIGIN` and the presence of `ATLAS_SHARE_TOKEN`. The origin must use HTTPS and a Quick Tunnel hostname. |
+| `request_failed` | Check connectivity between the active deployment, the tunnel and the gateway. |
 
 ## Stop sharing
 
