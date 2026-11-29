@@ -4,6 +4,7 @@ from datetime import timedelta
 from uuid import UUID,uuid5
 from atlas.contract import validate
 from atlas.operations import validate_operation
+from atlas.store import Conflict
 from atlas.simulation import iso,distance,interpolate,restaurant_location
 
 ZERO='00000000-0000-0000-0000-000000000000'
@@ -160,10 +161,6 @@ class CommerceEngine:
              if isinstance(request[k],str)}
         if len(ids)!=4:raise ValueError('Checkout: UUID identifiers required.')
         oid=ids['order_id']
-        if oid in self.orders:
-            if self.orders[oid].get('checkout_event_id')!=ids['checkout_event_id']:
-                raise ValueError('That order_id already belongs to another purchase.')
-            return []
         shop=self.shops.get(request['restaurant_id'])
         if not shop:raise ValueError('Unknown restaurant in the catalog of this run.')
         items=request['items']
@@ -180,9 +177,6 @@ class CommerceEngine:
                 raise ValueError('Quantity between 1 and 10, with no repeated products.')
             cart[p['product_id']]=q
         if sum(cart.values())>20:raise ValueError('Maximum 20 units per order.')
-        # Same limit on open orders as the simulated customers' checkout.
-        if sum(o['status'] not in {'delivered','cancelled'} for o in self.orders.values())>=max(100,len(self.customers)*2):
-            raise ValueError('The operation has too many pending orders.')
         amount=sum(self.products[p]['price_minor']*q for p,q in cart.items())
         city=shop.get('city_id') or 'madrid'
         # Same contract as every navigation event; the client event_time is kept so a
@@ -191,12 +185,20 @@ class CommerceEngine:
             'user_id':ids['customer_id'],'event_time':request['event_time'],'event_type':'order_submitted',
             'section':'checkout','city_id':city,'restaurant_id':shop['restaurant_id'],'product_id':None,
             'order_id':oid,'source':MANUAL_SOURCE,'source_kind':'demo_live','simulation_run_id':None})
+        checkout = dict(ids, restaurant_id=shop['restaurant_id'], event_time=nav['event_time'], items=cart)
+        if oid in self.orders:
+            if self.orders[oid].get('checkout_request') != checkout:
+                raise Conflict('That order_id already belongs to a different checkout.')
+            return []
+        # Same limit on open orders as the simulated customers' checkout.
+        if sum(o['status'] not in {'delivered','cancelled'} for o in self.orders.values())>=max(100,len(self.customers)*2):
+            raise ValueError('The operation has too many pending orders.')
         rng=random.Random(oid);pickup=(shop['latitude'],shop['longitude'])
         dropoff=(pickup[0]+rng.uniform(-.003,.003),pickup[1]+rng.uniform(-.004,.004))
         order={'id':oid,'customer_id':ids['customer_id'],'restaurant_id':shop['restaurant_id'],'created':at,
             'pickup':pickup,'dropoff':dropoff,'amount':amount,'status':'created','courier_id':None,
             'assigned_at':None,'sequence':0,'last_marker':None,'manual':True,
-            'checkout_event_id':ids['checkout_event_id']}
+            'checkout_event_id':ids['checkout_event_id'],'checkout_request':checkout}
         self.orders[oid]=order
         purchase={'_stream':'customer_orders','schema_version':1,'event_id':self.uid('purchase',oid),
             'simulation_run_id':self.run_id,'order_id':oid,'customer_id':ids['customer_id'],

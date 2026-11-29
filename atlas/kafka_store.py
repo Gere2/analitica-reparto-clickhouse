@@ -194,7 +194,14 @@ class KafkaStore:
             self.producer.begin_transaction()
             self.producer.produce(self.topic, partition=0, key=str(total), value=data,
                                   on_delivery=lambda err, msg: delivered.append((err, msg.offset())))
-            self.producer.commit_transaction(15)
+            try:
+                self.producer.commit_transaction(15)
+            except KafkaException as exc:
+                if not exc.args[0].retriable():
+                    raise
+                # Resume the same commit once. A second failure goes through
+                # submit()'s fence-and-recover path for uncertain receipts.
+                self.producer.commit_transaction(15)
             if not delivered or delivered[0][0] is not None:
                 self.producer = None
                 raise Unavailable('Kafka delivery is uncertain. Retry the same IDs.')

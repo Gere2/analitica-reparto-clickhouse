@@ -13,7 +13,7 @@ Client / simulator → validate IDs and content → Kafka transaction → HTTP 2
 
 One Kafka record contains the immutable JSON lines for one accepted batch. Mixed purchases can therefore enter the log atomically. One ordered partition and one transactional writer serialize the synchronous duplicate/conflict checks. The consumer runs in the Atlas process and groups whole records for ClickHouse. Delivery to ClickHouse is at least once. If an insert succeeds and its acknowledgement is lost, the consumer can replay that insert. The detail tables’ replacement keys and exact-ID aggregates handle immutable copies on read.
 
-The LMDB receipt index stores the fingerprint of each accepted ID and the last indexed Kafka offset. It also stores the classroom and simulation metadata in the existing state volume. A timeout with an uncertain commit causes the next admission to fence the old producer and replay committed records before checking IDs. The same ID and content returns HTTP 200 on retry. Different content returns 409 and rejects the entire batch. If Kafka cannot confirm acceptance, the API returns 503 and the client retries with the original payload.
+The LMDB receipt index stores the fingerprint of each accepted ID and the last indexed Kafka offset. It also stores the classroom and simulation metadata in the existing state volume. On a retriable Kafka commit error, Atlas retries the same transaction once. If its outcome is still uncertain, the next admission fences the previous producer and replays committed records before checking IDs. The same ID and content returns HTTP 200 on retry. Different content returns 409 and rejects the entire batch. If Kafka cannot confirm acceptance, the API returns 503 and the client retries with the original payload.
 
 ## Run and measure
 
@@ -32,6 +32,8 @@ The local run on an Apple M1 with OrbStack (8 visible CPUs, 1.93 GiB of Docker m
 
 In a separate recovery run, Kafka accepted one event while ClickHouse was stopped. After restarting the API, broker and database, the SQL query found one logical event, the HTTP retry returned one duplicate, and the backlog returned to zero. [Recovery report](../benchmarks/kafka/recovery-2026-11-29.json)
 
+A local client also submitted a manual order through the mini-app checkout API. ClickHouse linked the checkout click, purchase and five delivery states to the same order. One simulated courier produced 49 GPS samples. A repeated request returned HTTP 200, changing the basket under the same order ID returned 409, and the original amount remained EUR 17.56. [Checkout and delivery report](../benchmarks/kafka/manual-checkout-2026-11-29.json)
+
 ## Upgrade an existing installation
 
 1. Stop traffic and the old API as described in the [host update guide](DEMO-GUIDE.md). Keep the same Compose project and its existing `atlas_queue` and `clickhouse_data` volumes.
@@ -44,7 +46,7 @@ This local setup has one broker, one API writer and one ClickHouse node. The top
 
 ## Recovery checks
 
-Run these commands on a local test installation. The first starts isolated test topics on the running broker. The second stops ClickHouse, submits an event, restarts Atlas and Kafka, then verifies the event in ClickHouse and retries the same ID. Stop other generators first.
+Run these commands on a local test installation. The first starts isolated test topics and checks receipt recovery and transient commit timeouts. When `ATLAS_TEST_CLICKHOUSE_URL` names a disposable ClickHouse instance, it also replays a checkout after two of its three table inserts succeeded and checks all three logical counts. The second stops ClickHouse, submits an event, restarts Atlas and Kafka, then verifies the event in ClickHouse and retries the same ID. Stop other generators first.
 
 ```bash
 docker compose -f compose.yaml run --rm --no-deps -v ./tests:/workspace/tests:ro -e ATLAS_TEST_KAFKA_BROKERS=kafka:9092 atlas python -m unittest discover -s tests -p test_kafka_ingestion.py -v
