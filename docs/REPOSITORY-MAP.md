@@ -17,7 +17,7 @@ Do not start the earlier stack alongside Atlas without checking its project/cont
 | Path | Purpose |
 |---|---|
 | `atlas/server.py` | HTTP routes, simulation controls, queue and batch publisher |
-| `atlas/store.py` | Durable SQLite queue, fingerprints, retries and backpressure |
+| `atlas/kafka_store.py` | Kafka admission, receipt recovery, backpressure and ClickHouse consumer offsets |
 | `atlas/clickhouse.py` | HTTP SQL, schema startup, batch publication and operational reads |
 | `atlas/analytics.py`, `atlas/analytics_filters.py` | Fixed Journey/Performance/historical queries, bounded reads and filter validation |
 | `atlas/contract.py`, `operations.py` | Event and operational contracts |

@@ -20,7 +20,7 @@ The [implemented schema](DATABASE-STRUCTURE.md) is defined in the four `sql/atla
 
 ## Consistency and availability
 
-Accepted events are committed to the local SQLite queue before a 202 response. The publisher then sends separate destination INSERTs. Until publication finishes, analytics can lag behind receipt. A partially successful publish is retried with the same immutable IDs; physical duplicate copies can appear before replacement merging.
+Accepted events are committed to Kafka before a 202 response. The publisher then sends separate destination INSERTs. Until publication finishes, analytics can lag behind receipt. A partially successful publish is retried with the same immutable IDs; physical duplicate copies can appear before replacement merging.
 
 `ReplacingMergeTree` background merges provide eventual deduplication. Exact logical reads use `FINAL` or suitable event-ID/state aggregation; waiting for a merge is not an immediate uniqueness guarantee. Incremental materialized views process inserted blocks, so the daily aggregate stores ID sets rather than adding physical retry copies with a plain counter. [ReplacingMergeTree guide](https://clickhouse.com/docs/guides/developer/replacing-merge-tree).
 

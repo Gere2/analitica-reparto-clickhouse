@@ -19,14 +19,14 @@ def call(url, path, data=None):
     with urlopen(request, timeout=60) as response:
         return json.load(response)
 
-def event(i, run, start, seed):
+def event(i, run, start, seed, *, event_time=None):
     session = i // 5
     city = ('madrid','barcelona','valencia')[(session+seed)%3]
     restaurant = 'fictional-'+city+'-'+str((session+seed)%12)
     action = ('search','restaurant_opened','product_opened','cart_added','order_submitted')[i%5]
     return {'schema_version':1, 'event_id':str(uuid5(run, f'event-{i}')),
             'session_id':str(uuid5(run, f'session-{session}')),
-            'event_time':(start+timedelta(milliseconds=i)).isoformat(timespec='milliseconds'),
+            'event_time':event_time or (start+timedelta(milliseconds=i)).isoformat(timespec='milliseconds'),
             'event_type':action, 'section':('search','restaurants','products','cart','checkout')[i%5],
             'city_id':city, 'restaurant_id':restaurant if action!='search' else None,
             'product_id':restaurant+'-product-1' if action in {'product_opened','cart_added'} else None,

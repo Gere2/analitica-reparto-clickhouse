@@ -63,7 +63,7 @@ Customer Journey computes unique sessions and ordered steps using `windowFunnel`
 
 Monthly partitioning groups event parts within one server; it is not sharding. Sorting helps filters whose access pattern matches the key, and its actual effect depends on the query/parts. Incremental prepared state moves repeated work to ingestion and uses additional storage. Its insertion/storage cost has not been separately measured in the GPS campaign.
 
-One ClickHouse node, persistent volumes and a local SQLite queue are deployed. The queue and idempotent retries support recovery of pending publishes; the separate destination INSERTs do not form a multi-table transaction. No replicated high availability or sharded deployment has been demonstrated. See [APPLIED-THEORY.md](APPLIED-THEORY.md).
+One ClickHouse node and one Kafka broker use persistent volumes. The queue and idempotent retries support recovery of pending publishes; the separate destination INSERTs do not form a multi-table transaction. No replicated high availability or sharded deployment has been demonstrated. See [APPLIED-THEORY.md](APPLIED-THEORY.md).
 
 ## Historical lab
 

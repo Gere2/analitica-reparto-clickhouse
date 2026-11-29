@@ -9,6 +9,7 @@ When you finish, follow [DEMO-GUIDE.md](DEMO-GUIDE.md) to run the live demo. To 
 | Service | Address | What it is |
 |---|---|---|
 | ClickHouse 25.8 | http://127.0.0.1:8124/play (user `demo`, password `demo`) | The database. `/play` is ClickHouse's built-in SQL page |
+| Apache Kafka 4.2.0 | `kafka:9092` inside Docker | Durable stream for live events |
 | Atlas API and dashboard | http://127.0.0.1:8001/ | Live operations, Madrid map, simulation controls |
 | Analytics portal | http://127.0.0.1:8001/analytics.html | Customer Journey, ClickHouse Performance and the historical explorers |
 | Mini-app | http://127.0.0.1:8001/delivery.html | A small delivery app where a person can place an order |
@@ -22,14 +23,14 @@ Both ports listen only on your own computer (`127.0.0.1`). The `demo`/`demo` cre
 - **Git**.
 - **Python 3.10 or newer**. The scripts use only the standard library: there is nothing to `pip install`.
 - Free ports **8124** and **8001**.
-- Disk: about **2 GB** for the images and a first simulation. The optional AI step needs about **10 GB** more (the Ollama image takes 9.4 GB once unpacked, the model 523 MB). The optional Criteo and Glovo datasets need about **2 GB** more.
+- Disk: allow **4 GB** for the images, event log and a first simulation. The optional AI step needs about **10 GB** more (the Ollama image takes 9.4 GB once unpacked, the model 523 MB). The optional Criteo and Glovo datasets need about **2 GB** more.
 
 **Windows:** write `python` where this guide says `python3`. In PowerShell, run `$env:PYTHONUTF8=1` once per window so accents print correctly.
 
 ## 1. Get the code
 
 ```bash
-git clone https://github.com/Gere2/analitica-reparto-clickhouse.git
+git clone --branch codex/kafka-ingestion https://github.com/Gere2/analitica-reparto-clickhouse.git
 cd analitica-reparto-clickhouse
 ```
 
@@ -44,13 +45,13 @@ docker compose -f compose.yaml --profile atlas up -d --build --wait
 docker compose -f compose.yaml --profile atlas ps
 ```
 
-The first start downloads the ClickHouse and Python images and builds the Atlas image (a few minutes, depending on the connection). `--wait` returns when both services are **healthy**.
+The first start downloads the Kafka, ClickHouse and Python images and builds the Atlas image (a few minutes, depending on the connection). `--wait` returns when all three services are **healthy**.
 
 What happens:
 
 - `bd2-clickhouse` starts ClickHouse with the `demo` user and a volume `clickhouse_data`.
 - `atlas` starts the Python API. On start-up it applies the SQL in `sql/atlas*.sql` (idempotent: running it again changes nothing) and creates the `delivery_atlas` database, its tables and materialized views.
-- The API keeps a small durable queue in the volume `atlas_queue`. Events are first stored there, then published to ClickHouse in batches.
+- Kafka persists the event log in `kafka_data`. Atlas keeps its receipt index and classroom/simulation metadata in `atlas_queue`. The consumer publishes committed batches to ClickHouse. When upgrading an older installation, follow the [Kafka migration steps](KAFKA.md).
 
 ## 3. Check the installation
 

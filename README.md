@@ -1,6 +1,6 @@
 # Delivery Atlas
 
-Delivery Atlas is a fictional food-delivery platform whose analytical events are stored and queried in ClickHouse. A Python API accepts customer actions, order snapshots and GPS positions into a persistent queue, publishes batches, and serves English dashboards with a real Madrid basemap and simulated couriers.
+Delivery Atlas is a fictional food-delivery platform whose analytical events are stored and queried in ClickHouse. A Python API accepts customer actions, order snapshots and GPS positions into Apache Kafka, publishes committed batches to ClickHouse, and serves English dashboards with a real Madrid basemap and simulated couriers.
 
 **[Final delivery index](docs/FINAL-DELIVERY.md)** · **[Installation](docs/ATLAS-INSTALL.md)** · **[Demo and rehearsal](docs/DEMO-GUIDE.md)** · **[Current database model](docs/DATABASE-STRUCTURE.md)**
 
@@ -23,6 +23,16 @@ python3 scripts/check_atlas.py
 On Windows use `python` instead of `python3`. Open the dashboard at <http://127.0.0.1:8001/>, analytics at <http://127.0.0.1:8001/analytics.html>, and the mini-app at <http://127.0.0.1:8001/delivery.html>. Start a traffic simulation from the host dashboard. The [installation guide](docs/ATLAS-INSTALL.md) explains expected integration-test skips, optional AI, public datasets and common problems. Large source downloads are optional.
 
 Updating an existing host requires the pause, queue-drain, export and volume-preservation steps in [DEMO-GUIDE.md](docs/DEMO-GUIDE.md). A second checkout can select a different Compose project and volumes; do not use it as a shortcut to replace the demo host.
+
+## Live Kafka ingestion
+
+Start the Atlas profile above and run the following from the repository root. The generator timestamps synthetic events as it sends them, samples their visibility during the run and verifies distinct IDs in ClickHouse. The report includes the measured rate and end-to-end elapsed time.
+
+```bash
+python3 scripts/stream_benchmark.py --events 2000000 --batch 5000
+```
+
+The [local run on 29 November](benchmarks/kafka/live-2m-2026-11-29.json) verified 2,000,000 distinct events in 188.458 seconds (10,612 events/s). Kafka retains each validated batch. Atlas acknowledges the HTTP request after the Kafka transaction commits. The ClickHouse consumer commits its offset after all destination tables accept the batch. See the [streaming architecture, migration and recovery checks](docs/KAFKA.md).
 
 ## ClickHouse in the project
 

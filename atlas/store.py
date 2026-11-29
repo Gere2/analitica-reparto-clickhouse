@@ -1,4 +1,4 @@
-"""Durable local outbox. SQLite supports transport, ClickHouse serves analytics."""
+"""Legacy SQLite outbox for compatibility checks and migration fixtures. Live Atlas uses Kafka."""
 import hashlib
 import json
 import sqlite3
@@ -116,3 +116,6 @@ class Store:
                     (name,json.dumps(value,ensure_ascii=False)))
             row=db.execute('SELECT value FROM metadata WHERE name=?',(name,)).fetchone()
             return json.loads(row[0]) if row else None
+
+class Unavailable(Exception):
+    """The broker could not confirm durable acceptance."""

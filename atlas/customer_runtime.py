@@ -40,7 +40,7 @@ class CustomerRuntime:
         with self.lock:return dict(self.state)
 
     def commit(self,operation):
-        # State is swapped only when the complete batch has been accepted by SQLite.
+        # State is swapped only when the complete batch has been accepted by Kafka.
         # A failed/capacity-limited acceptance never creates a phantom purchase in memory.
         with self.lock:
             if self.cancel.is_set():return False
@@ -53,7 +53,7 @@ class CustomerRuntime:
 
     def manual_checkout(self,request):
         """Manual miniapp purchase joins this run: the same courier/GPS loop delivers it.
-        Uses commit(): the order exists in memory only after SQLite accepted its rows."""
+        Uses commit(): the order exists in memory only after Kafka accepted its rows."""
         with self.lock:
             if self.cancel.is_set() or not self.state['running']:
                 raise LookupError('There is no active customer run.')
@@ -139,7 +139,7 @@ class CustomerRuntime:
             if not context:continue
             rows.extend(engine.decide(cid,context['revision'],self.traffic.choose(context),now))
             # Stagger sessions and actions; clients progress concurrently without
-            # 200 threads or a deepcopy/SQLite transaction for every single click.
+            # 200 threads or a deepcopy and Kafka transaction for every single click.
             rng=random.Random(f"{engine.seed}:{cid}:{c['revision']}:pace")
             c['traffic_next_at']=now+timedelta(seconds=rng.uniform(1.2,3.8))
             count+=1

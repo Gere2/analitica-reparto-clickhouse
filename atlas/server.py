@@ -12,7 +12,7 @@ from urllib.parse import parse_qs, urlparse
 from atlas.classroom import Classroom
 from atlas.clickhouse import ClickHouse
 from atlas.contract import validate, KINDS, ACTIONS
-from atlas.store import Store, Conflict, Full
+from atlas.store import Conflict, Full, Unavailable
 from atlas.operations import validate_operation
 from atlas.simulation import Simulator
 from atlas.catalog import seed_demo_catalog
@@ -100,7 +100,8 @@ class Publisher:
         while not self.stop.is_set():
             try:
                 worked = self.once()
-                self.stop.wait(0.3 if worked else 1)
+                if not worked:
+                    self.stop.wait(0.02)
             except Exception as error:
                 self.error = str(error)[:300]
                 self.phase='retry_wait'
@@ -178,6 +179,8 @@ def make_handler(store, ch, publisher, simulator):
             except Conflict as error:
                 store.count('conflicts')
                 self.send_json({'error':str(error)}, 409)
+            except Unavailable as error:
+                self.send_json({'error':str(error)}, 503)
             except Full as error:
                 store.count('backpressure')
                 self.send_json({'error':str(error)}, 503)
@@ -199,6 +202,7 @@ def make_handler(store, ch, publisher, simulator):
                     except LookupError as error:
                         return self.send_json({'error':str(error)},404)
                 if parsed.path == '/health':
+                    store.check_broker()
                     ch.query('SELECT 1')
                     return self.send_json({'ok': True, 'publisher_error':publisher.error})
                 if parsed.path == '/api/status':
@@ -285,6 +289,8 @@ def make_handler(store, ch, publisher, simulator):
                 self.wfile.write(content)
             except (ValueError, TypeError) as error:
                 self.send_json({'error':str(error)}, 400)
+            except Unavailable as error:
+                self.send_json({'error':str(error)}, 503)
             except OSError:
                 self.send_json({'error':'ClickHouse not available. The accepted queue is kept.'}, 503)
 
@@ -296,21 +302,25 @@ def main():
     ch = ClickHouse()
     ch.init()
     seed_demo_catalog(ch)
-    store = Store(os.environ.get('ATLAS_QUEUE_PATH', str(ROOT/'data/atlas/outbox.sqlite')),
-                  int(os.environ.get('ATLAS_MAX_PENDING', '200000')),persistent=True)
+    from atlas.kafka_store import KafkaStore, TOPIC
+    store = KafkaStore(os.environ.get('ATLAS_STATE_DIR', ROOT/'data/atlas'),
+                       os.environ.get('KAFKA_BOOTSTRAP_SERVERS', 'localhost:9092'),
+                       int(os.environ.get('ATLAS_MAX_PENDING', '200000')),
+                       topic=os.environ.get('ATLAS_KAFKA_TOPIC', TOPIC))
     publisher = Publisher(store, ch)
     simulator=Simulator(store)
     server = ThreadingHTTPServer((os.environ.get('HOST','127.0.0.1'), int(os.environ.get('PORT','8001'))), make_handler(store,ch,publisher,simulator))
+    server.daemon_threads = False
     publisher.thread.start()
     signal.signal(signal.SIGTERM, lambda *_: threading.Thread(target=server.shutdown, daemon=True).start())
     print('Delivery Atlas: API and publisher ready', flush=True)
     try:
         server.serve_forever()
     finally:
+        server.server_close()
         simulator.stop()
         publisher.stop.set()
-        publisher.thread.join(5)
-        server.server_close()
+        publisher.thread.join()
         store.close()
 
 if __name__ == '__main__':

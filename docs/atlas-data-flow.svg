@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-labelledby="title desc" font-family="'Segoe UI', system-ui, -apple-system, Helvetica, Arial, sans-serif" fill="#18242d">
   <title id="title">How data reaches the Delivery Atlas dashboard</title>
-  <desc id="desc">Fictional data from the traffic simulator, the AI agents and the mini-app goes through the Atlas API, a durable SQLite queue and a batch publisher into the delivery_atlas database, where materialized views keep the latest state. Real public datasets from Criteo and Glovo are verified and bulk-loaded once into the delivery database. The read API serves both to the local dashboard, with three separate views, and through a read-only gateway to the shared Vercel site.</desc>
+  <desc id="desc">Fictional data from the traffic simulator, the AI agents and the mini-app goes through the Atlas API, a durable Kafka log and a batch publisher into the delivery_atlas database, where materialized views keep the latest state. Real public datasets from Criteo and Glovo are verified and bulk-loaded once into the delivery database. The read API serves both to the local dashboard, with three separate views, and through a read-only gateway to the shared Vercel site.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
       <path d="M0,0 L10,5 L0,10 z" fill="#52645b"/>
@@ -48,8 +48,8 @@
     <text x="266" y="163" fill="#52645b">checks contract, prices, IDs</text>
 
     <rect x="250" y="226" width="190" height="62" rx="8" fill="#ffffff" stroke="#b7c8bb"/>
-    <text x="266" y="252" font-size="14" font-weight="700">SQLite queue</text>
-    <text x="266" y="271" fill="#52645b">durable outbox · idempotent</text>
+    <text x="266" y="252" font-size="14" font-weight="700">Kafka event log</text>
+    <text x="266" y="271" fill="#52645b">committed batches</text>
 
     <rect x="250" y="334" width="190" height="62" rx="8" fill="#ffffff" stroke="#b7c8bb"/>
     <text x="266" y="360" font-size="14" font-weight="700">Publisher</text>

@@ -1,5 +1,7 @@
 FROM python:3.12-slim
 WORKDIR /workspace
+COPY atlas/requirements.txt ./atlas/requirements.txt
+RUN pip install --no-cache-dir -r atlas/requirements.txt
 COPY atlas ./atlas
 COPY sql/atlas.sql sql/atlas_operations.sql sql/atlas_agents.sql sql/atlas_miniapp.sql ./sql/
 COPY web ./web

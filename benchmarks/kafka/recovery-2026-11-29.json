@@ -1,0 +1,34 @@
+{
+  "checked_at": "2026-11-29T21:19:48.200068+00:00",
+  "event_id": "2cfbae71-b5c9-45ad-9757-9cc4ee931973",
+  "transport": "kafka",
+  "broker_restarted": true,
+  "accepted_during_database_outage": true,
+  "pending_before_api_restart": 1,
+  "logical_count_after_recovery": 1,
+  "retry_after_restart": {
+    "received": 1,
+    "accepted": 0,
+    "duplicates": 1,
+    "state": "already_accepted"
+  },
+  "final_status": {
+    "conflicts": 1,
+    "duplicates": 5,
+    "publication_errors": 1,
+    "rejected_requests": 2,
+    "requests": 409,
+    "transport": "kafka",
+    "topic": "atlas.events.v1",
+    "accepted": 2000010,
+    "published": 2000010,
+    "pending": 0,
+    "max_pending": 200000,
+    "publisher_error": null,
+    "publisher_phase": "reading_queue",
+    "publisher_phase_seconds": 0.249,
+    "last_batch": 1,
+    "last_publish_seconds": 0.342
+  },
+  "scope": "Orderly shutdown of local services and volume persistence. Does not test disk loss or an abrupt system crash."
+}

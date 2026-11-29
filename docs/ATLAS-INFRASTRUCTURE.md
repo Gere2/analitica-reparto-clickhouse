@@ -1,6 +1,6 @@
 # Delivery Atlas architecture and ingestion
 
-Updated for the final delivery on 15 November 2026. The original browsing contract remains, with operations, customer decisions/orders and manual checkout applied through the four `sql/atlas*.sql` startup files. The separate `delivery_proposal` is historical. Use [the current schema](DATABASE-STRUCTURE.md), [installation](ATLAS-INSTALL.md) and [final index](FINAL-DELIVERY.md).
+Live ingestion updated on 29 November 2026. See [Kafka setup, recovery and load measurement](KAFKA.md). The original browsing contract remains, with operations, customer decisions/orders and manual checkout applied through the four `sql/atlas*.sql` startup files. The separate `delivery_proposal` is historical. Use [the current schema](DATABASE-STRUCTURE.md), [installation](ATLAS-INSTALL.md) and [final index](FINAL-DELIVERY.md).
 
 ## 1. Short explanation for the team
 
@@ -17,7 +17,7 @@ Mini-app / simulated traffic / local AI
                   |
      Validation and stable ID (Python API)
                   |
-       Persistent local queue (SQLite)
+       Apache Kafka (atlas.events.v1)
                   |
             Batch publisher
                   |
@@ -32,7 +32,7 @@ Mini-app / simulated traffic / local AI
           Operations and analytical dashboards
 ```
 
-SQLite is a small transport and retry log, not the store the dashboard queries. ClickHouse does the analytical work. The API runs in a container separate from the ClickHouse node. Two containers do not mean two database nodes.
+Kafka holds committed event batches. ClickHouse serves dashboard queries. Atlas keeps stable event IDs and fingerprints in a persistent LMDB index so it can recognise a retried request before responding.
 
 ## 2. Reproducible start without large downloads
 
@@ -51,7 +51,7 @@ python3 scripts/atlas.py status
 
 The API is at `http://127.0.0.1:8001`. ClickHouse receives HTTP at `127.0.0.1:8124`. Inside Compose, the API uses `http://clickhouse:8123/`. The old lab path uses `python3 dashboard.py` and port 8000: it is a different service.
 
-Start-up applies the SQL idempotently before accepting events. It does not require OTTO, REES46, Ele.me or Glovo on a teammate's computer. The Python image is downloaded on the first build. Two volumes are mounted: the historical `clickhouse_data` and the new `atlas_queue`.
+Start-up applies the SQL idempotently before accepting events. It does not require OTTO, REES46, Ele.me or Glovo on a teammate's computer. The Python image is downloaded on the first build. Compose persists ClickHouse tables in `clickhouse_data`, Kafka records in `kafka_data`, and API metadata and receipts in `atlas_queue`.
 
 After editing Python, SQL or web files: repeat the start command with `--build`. To stop the API, `docker compose -f compose.yaml --profile atlas stop atlas`. The next start recovers the pending queue. Do not use `down -v`: it deletes the volumes.
 
@@ -112,9 +112,9 @@ This is a format sample, not an observed interaction. For a new action, create U
 |---|---|
 | `POST /api/events` | 202: new events stored in the queue. 200: everything was a known retry |
 | `GET /api/status` | Accepted, duplicates, pending, published by this API and errors |
-| `GET /api/summary` | Logical counts from ClickHouse, not from SQLite |
+| `GET /api/summary` | Logical counts from ClickHouse |
 | `GET /api/recent` | Last 30 logical events, including ID, session and both times |
-| `GET /health` | Checks the connection to ClickHouse; shows the publisher's recent error |
+| `GET /health` | Checks Kafka and ClickHouse connectivity and includes the publisher’s recent error |
 | `GET /api/datasets` | Live summary of the downloaded public datasets (Criteo, Glovo) with ClickHouse's own elapsed time and rows read; `null` for a dataset that is not loaded |
 
 **The three data views of the dashboard.** A selector at the top of http://127.0.0.1:8001/ switches between three kinds of data without mixing them. The choice is kept in the address (`?view=simulated`, `?view=ai`, `?view=real`), so a link opens the same view, including on the shared site.
@@ -145,15 +145,15 @@ Serving the mini-app and dashboard files from the same port 8001 avoids the need
 
 ## 5. Acknowledgement, failures and limits
 
-202 means **durably received**, not yet published to ClickHouse. The publisher collects up to 5000 events. It polls the queue every second when it is empty and pauses 0.3 seconds between batches. If a publish fails, it leaves the entries pending and tries again.
+202 means **durably received**, not yet published to ClickHouse. The consumer reads committed Kafka records and groups complete requests into ClickHouse inserts, targeting 5000 events per insert cycle. If a publish fails, it leaves the entries pending and tries again.
 
-The SQLite log uses WAL, durable commits and transactions. Limit: 200000 pending events, configurable through `ATLAS_MAX_PENDING`. It keeps the published IDs, fingerprints and payloads: there is no automatic cleanup and its disk usage grows with the history. This makes it possible to recognize old retries, but it is a limitation of the classroom version.
+Kafka retains the event history. A bounded backlog of 200000 pending events applies by default (`ATLAS_MAX_PENDING`). The API recovers its receipt index by replaying committed records after its checkpoint. The broker log and the receipt index grow with history.
 
 If ClickHouse received the batch but the response was lost, the queue may send it again. There may be repeated physical rows. Reading with `FINAL` and the ID sets in the aggregate avoid inflating logical events for immutable content. It is neither a distributed transaction nor a universal exactly-once guarantee.
 
 The lost-response test publishes an entry from a temporary queue and sends it again after reopening that queue. Those check events appear in `test-city`. The queue metrics belong only to the main publisher, not to SQL inserts or other test publishers.
 
-A single API/publisher process and one ClickHouse node. Do not run two APIs sharing the same queue, and do not claim high availability. The main host has no Kafka, sharding, replicas, automated backup policy or separate database read/write users; the isolated benchmark does create a read-only user. The database and the API only expose ports to the local host. A shared deployment requires authentication and permissions before opening them beyond localhost.
+A single API/publisher process and one ClickHouse node. Do not run two APIs sharing the same queue, and do not claim high availability. This deployment uses one Kafka broker, one partition and one unreplicated ClickHouse node; the isolated benchmark does create a read-only user. The database and the API only expose ports to the local host. A shared deployment requires authentication and permissions before opening them beyond localhost.
 
 ## 6. Generation and measurements
 
