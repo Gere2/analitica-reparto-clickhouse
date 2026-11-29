@@ -95,7 +95,7 @@ curl -fsS https://delivery-atlas-demo.vercel.app/api/status
 curl -fsS https://delivery-atlas-demo.vercel.app/api/operations
 ```
 
-For a failing request, search the deployment's Vercel runtime logs for `atlas_proxy_failure`. Each entry records the API route, a reason and the HTTP status from the tunnel when available.
+For a failing request, find the route in the deployment's Vercel runtime logs and look for `atlas_proxy_failure`. Each entry records the API route, a reason and the HTTP status from the tunnel when available. When the connection fails without a specific cause, the proxy checks whether the tunnel hostname exists. Each function instance shares that DNS result for 30 seconds.
 
 | Reason | What to check |
 | --- | --- |

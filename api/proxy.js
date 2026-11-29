@@ -1,5 +1,7 @@
 'use strict';
+const {Resolver} = require('node:dns/promises');
 const routes = new Set(['simulation','operations','status','track','summary','inventory','catalog','datasets','journey','performance','benchmark','historical','classroom','classroom-order']);
+let lastDnsCheck;
 
 function logFailure(endpoint, reason, upstreamStatus) {
   console.warn(JSON.stringify({event: 'atlas_proxy_failure', endpoint, reason, upstreamStatus}));
@@ -12,6 +14,24 @@ function failureReason(error) {
       ['ETIMEDOUT', 'UND_ERR_CONNECT_TIMEOUT', 'UND_ERR_HEADERS_TIMEOUT', 'UND_ERR_BODY_TIMEOUT'].includes(code)) return 'timeout';
   if (error?.name === 'SyntaxError') return 'invalid_json';
   return 'request_failed';
+}
+
+// Some fetch runtimes omit the network cause. Share the lookup across dashboard polls.
+async function checkHostname(hostname) {
+  try {
+    const resolver = new Resolver({timeout:500, tries:1});
+    await resolver.resolve4(hostname);
+  } catch (error) {
+    if (error.code === 'ENOTFOUND') return 'dns';
+  }
+  return 'request_failed';
+}
+
+function reasonForOpaqueFailure(hostname) {
+  if (!lastDnsCheck || lastDnsCheck.hostname !== hostname || lastDnsCheck.expires <= Date.now()) {
+    lastDnsCheck = {hostname, expires:Date.now() + 30000, reason:checkHostname(hostname)};
+  }
+  return lastDnsCheck.reason;
 }
 
 function unavailable(res) {
@@ -41,6 +61,7 @@ module.exports = async (req, res) => {
     return unavailable(res);
   }
   let upstreamStatus;
+  let contactingGateway = false;
   try {
     const allowed = new Set(({classroom:['room_id'],track:['run_id','courier_id'],summary:['city_id','source_kind'],journey:['run_id','kind'],benchmark:['workload'],historical:['dataset','period','country','city']})[endpoint]||[]);
     for(const [key,value] of query) {
@@ -65,6 +86,7 @@ module.exports = async (req, res) => {
       if(!payload||Buffer.byteLength(payload)>2048)return res.status(413).json({error:'Order is too large'});
     }
     const analytical=['journey','performance','benchmark','historical'].includes(endpoint);
+    contactingGateway = true;
     const response = await fetch(target,{method:orderWrite?'POST':'GET',body:payload,headers:{Authorization:'Bearer '+token,...(orderWrite?{'Content-Type':'application/json'}:{})},signal:AbortSignal.timeout(analytical?25000:12000),redirect:'error'});
     upstreamStatus = response.status;
     const classroom = endpoint === 'classroom' || endpoint === 'classroom-order';
@@ -78,7 +100,11 @@ module.exports = async (req, res) => {
     }
     return res.status(classroom ? upstreamStatus : 200).json(data);
   } catch(error) {
-    logFailure(endpoint, failureReason(error), upstreamStatus);
+    let reason = failureReason(error);
+    if (contactingGateway && upstreamStatus === undefined && reason === 'request_failed') {
+      reason = await reasonForOpaqueFailure(target.hostname);
+    }
+    logFailure(endpoint, reason, upstreamStatus);
     return unavailable(res);
   }
 };

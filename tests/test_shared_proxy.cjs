@@ -3,10 +3,12 @@ const assert=require('node:assert/strict');
 const vm=require('node:vm');
 const {readFileSync}=require('node:fs');
 const {join}=require('node:path');
-function fixture(fetchResponse = async () => Response.json({criteo:null, glovo:null})){
+function fixture(fetchResponse = async () => Response.json({criteo:null, glovo:null}), resolve4 = async () => ['127.0.0.1']){
   const calls = [], warnings = [];
   const env = {ATLAS_SHARE_ORIGIN:'https://validation-only.trycloudflare.com', ATLAS_SHARE_TOKEN:'test-only-server-token'};
+  class Resolver { resolve4(hostname) {return resolve4(hostname);} }
   const context = vm.createContext({module:{exports:{}}, URL, AbortSignal, Buffer, process:{env},
+    require:name => {assert.equal(name, 'node:dns/promises'); return {Resolver};},
     console:{warn:line => warnings.push(JSON.parse(line))},
     fetch:async(url,options)=>{calls.push({url:String(url),options});return fetchResponse(url,options);}});
   vm.runInContext(readFileSync(join(__dirname,'../api/proxy.js'),'utf8'),context);
@@ -96,3 +98,17 @@ test('classroom records the status even when the tunnel returns an HTML error', 
   assert.equal(response.body.error, unavailableMessage);
   assert.deepEqual(warnings, [{event:'atlas_proxy_failure', endpoint:'classroom', reason:'invalid_json', upstreamStatus:502}]);
 });
+
+for (const [dnsCode, expected] of [['ENOTFOUND','dns'], ['ENODATA','request_failed'], ['ETIMEOUT','request_failed']]) {
+  test('opaque fetch failure shares a DNS check and handles ' + dnsCode, async () => {
+    const hosts = [];
+    const {proxy,response,warnings} = fixture(() => {throw new TypeError('fetch failed');}, async hostname => {
+      hosts.push(hostname);
+      throw Object.assign(new Error('resolver details'), {code:dnsCode});
+    });
+    await Promise.all([proxy(track, response), proxy(track, response)]);
+    assert.deepEqual(hosts, ['validation-only.trycloudflare.com']);
+    assert.equal(response.code, 503);
+    assert.deepEqual(warnings.map(entry => entry.reason), [expected, expected]);
+  });
+}
