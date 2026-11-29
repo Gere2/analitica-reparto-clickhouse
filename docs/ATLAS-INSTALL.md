@@ -30,7 +30,7 @@ Both ports listen only on your own computer (`127.0.0.1`). The `demo`/`demo` cre
 ## 1. Get the code
 
 ```bash
-git clone --branch codex/kafka-ingestion https://github.com/Gere2/analitica-reparto-clickhouse.git
+git clone https://github.com/Gere2/analitica-reparto-clickhouse.git
 cd analitica-reparto-clickhouse
 ```
 
