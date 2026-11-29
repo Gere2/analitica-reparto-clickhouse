@@ -12,6 +12,7 @@ const decisionLabel=mode=>({ollama:'Local AI',traffic:'Traffic simulator',policy
 const customerActions={session_started:'Starts a session',search:'Searches for food',open_restaurant:'Compares a restaurant',open_product:'Opens a product',add_to_cart:'Adds to cart',remove_from_cart:'Removes from cart',checkout:'Confirms the purchase',abandon:'Abandons the session',delivery_completed:'Receives the order'};
 const session=crypto.randomUUID();
 const readOnly=Boolean(document.querySelector('meta[name="atlas-readonly"]'));
+const recordedBenchmark = $('recorded-benchmark');
 const views={
   simulated:'Fictional customers moved by the traffic simulator: rules and random choices with a fixed seed. Orders placed by hand in the mini-app also appear here. Every customer type shares the same courier fleet.',
   ai:'Fictional customers whose next step is chosen by a local language model (Ollama) on the demo server. Python validates every decision before it becomes a click or a purchase. Every customer type shares the same courier fleet.',
@@ -125,10 +126,16 @@ async function poll(){
     lastSimulation=await request('/api/simulation');buttons();
     const [data,queue]=await Promise.all([request('/api/operations'),request('/api/status')]);
     renderOperations(data);$('pending').textContent=fmt.format(queue.pending);loadNavigation();
+    if (recordedBenchmark) recordedBenchmark.hidden = true;
     const state=lastSimulation.error?`Simulation stopped: ${lastSimulation.error}`:lastSimulation.running?`Simulation running · ${lastSimulation.fleet} couriers · requested interval: ${lastSimulation.interval_seconds} s`:'Simulation stopped; the history is kept';
     $('status').textContent=`${state}. Last query: ${new Date().toLocaleTimeString('en-GB')}${lastSimulation.run_id?` · run ${lastSimulation.run_id.slice(0,8)}`:''}.`;
     showError(queue.publisher_error?`Publishing is retrying: ${queue.publisher_error}. Accepted events stay in the queue.`:lastSimulation.error||(lastSimulation.traffic_state==='error'?'The traffic simulator stopped because of an error. Check the queue and restart the run.':'')||(lastSimulation.agent_state==='error'?'Decisions stopped after three errors. Check Ollama and restart the run; deliveries already created keep progressing.':''));
-  }catch(error){showError(`Could not refresh: ${error.message}. The previous data is kept and it will be retried.`);$('freshness').textContent='Query failed · previous positions';}
+  }catch(error){
+    if (recordedBenchmark) recordedBenchmark.hidden = false;
+    showError(error.message);
+    $('status').textContent=lastData?'Showing the last live response. Retrying automatically.':'Waiting for the first live response. Retrying automatically.';
+    $('freshness').textContent=lastData?.couriers?.length?'Query failed · last known positions':'No live positions available';
+  }
   finally{fetching=false;clearTimeout(refreshTimer);refreshTimer=setTimeout(poll,2000);}
 }
 async function control(action){

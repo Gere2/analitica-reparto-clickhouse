@@ -88,6 +88,8 @@ Vercel hosts the website and one function per request. The permanent process and
 
 ## Diagnose a public 503
 
+During a live-data outage, the shared dashboard and its desktop tour offer the recorded [Apple M1 Kafka benchmark](../benchmarks/kafka/live-2m-2026-11-29.json). Vercel serves a copy of that run's JSON as a static file. The dashboard keeps polling the live API and hides the benchmark notice when the live queries succeed.
+
 Check both public data routes. A successful status check returns JSON, and the operations response contains the dashboard data.
 
 ```bash

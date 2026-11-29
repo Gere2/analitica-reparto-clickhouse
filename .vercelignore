@@ -5,6 +5,9 @@
 !api/proxy.js
 !scripts
 !scripts/build_shared.mjs
+!benchmarks
+!benchmarks/kafka
+!benchmarks/kafka/live-2m-2026-11-29.json
 !web
 !web/atlas-dashboard.html
 !web/atlas-dashboard.css

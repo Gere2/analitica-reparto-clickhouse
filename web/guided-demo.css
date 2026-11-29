@@ -13,6 +13,7 @@ h1{font-size:23px;line-height:1.18;letter-spacing:-.025em;text-wrap:balance;marg
 .instruction{font-size:16px;line-height:1.5;margin:0 0 16px}
 #status{font-size:13px;color:var(--muted);line-height:1.4;margin:0 0 12px}
 #status:empty{display:none}
+#recorded-benchmark{font-size:14px;line-height:1.45;margin:0 0 16px}
 button{font:inherit;font-size:14px;padding:10px 14px;border:1px solid var(--line);border-radius:7px;background:transparent;color:var(--ink);cursor:pointer;min-height:42px}
 button:hover{background:#e7eee2}button:disabled{opacity:.4;cursor:default}
 .navigation{display:flex;align-items:center;gap:8px;margin-bottom:19px}
