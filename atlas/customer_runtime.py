@@ -7,6 +7,7 @@ import random
 import logging
 from uuid import UUID,uuid4
 from atlas.commerce import CommerceEngine
+from atlas.catalog import demo_catalog
 from atlas.customer_agent import OllamaAgent,PolicyAgent,TrafficAgent
 from atlas.store import Full
 from atlas.simulation import iso
@@ -19,8 +20,7 @@ class CustomerRuntime:
         self.traffic=TrafficAgent(seed)
         if agent_mode in {'ollama','hybrid'} and not self.decider.ready():
             raise ValueError('Local model not available. Start Ollama and download qwen3:0.6b, or choose the local policy.')
-        catalog={'restaurants':ch.query('SELECT * EXCEPT version FROM delivery_atlas.demo_restaurants FINAL ORDER BY restaurant_id'),
-            'products':ch.query('SELECT * EXCEPT version FROM delivery_atlas.demo_products FINAL ORDER BY product_id')}
+        catalog=demo_catalog(ch)
         now=datetime.now(timezone.utc)
         self.engine=CommerceEngine(str(uuid4()),now,fleet,customers,seed,catalog,agent_mode,self.decider.model)
         self.state={'run_id':self.engine.run_id,'started_at':iso(now),'fleet':fleet,'customers':customers,

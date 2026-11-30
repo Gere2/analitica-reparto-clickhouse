@@ -208,7 +208,7 @@ class CommerceEngine:
             'amount_minor':amount,'currency':'EUR','decision_mode':'manual','source_kind':'demo_live'}
         return [nav,purchase,self.order_event(order,at)]
 
-    def order_event(self,o,at):
+    def order_event(self,o,at,source='atlas-customer-delivery'):
         o['sequence']+=1;o['last_marker']=(o['status'],o['courier_id'])
         return validate_operation('order_events',{'schema_version':1,'event_id':self.uid('order-state',o['id'],o['sequence']),
             'simulation_run_id':self.run_id,'event_time':iso(at),'city_id':'madrid','order_id':o['id'],
@@ -216,7 +216,7 @@ class CommerceEngine:
             'amount_minor':o['amount'],'currency':'EUR','pickup_lat':o['pickup'][0],'pickup_lon':o['pickup'][1],
             'dropoff_lat':o['dropoff'][0],'dropoff_lon':o['dropoff'][1],'order_created_at':iso(o['created']),
             'promised_delivery_at':iso(o['created']+timedelta(seconds=120)),
-            'source':'atlas-customer-delivery','source_kind':'synthetic'})
+            'source':source,'source_kind':'synthetic'})
 
     def advance(self,at):
         rows=[];self.tick+=1

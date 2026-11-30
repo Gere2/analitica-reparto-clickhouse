@@ -26,6 +26,19 @@ Open the dashboard at <http://127.0.0.1:8001/>. Check the accepted, published an
 
 The command creates a new run ID. It generates synthetic events with current timestamps, submits them through the normal HTTP API, and periodically queries ClickHouse for a specific event from the current batch. Each visibility measurement includes generation, HTTP, Kafka, ClickHouse and polling. The final SQL query counts physical rows and distinct IDs for this run. The reported rate divides the total events by the elapsed time through that final verification. Use `--rate 5000` to pace the generator. The JSON report is written to `data/atlas/stream-<run-id>.json`.
 
+### Benchmark synthetic purchases
+
+Use a local Atlas installation with test data and enough free disk. Enable the benchmark endpoint on that installation and run the load generator:
+
+```bash
+ATLAS_ENABLE_ORDER_BENCHMARK=1 docker compose -f compose.yaml --profile atlas up -d --build --wait
+python3 scripts/order_benchmark.py --orders 10000 --batch 1000 --rate 1800
+```
+
+Each order contributes a checkout click, a purchase and an initial `created` state in one Kafka transaction per batch. The workload uses fictional catalog prices, stable IDs and its own run ID. The generator samples visible purchases while it submits later batches and checks all three ClickHouse tables after the queue drains. Find the samples, throughput and final counts in `data/atlas/order-benchmark-<run-id>.json`. Omit `--rate` for a maximum-rate run.
+
+The report measures checkout ingestion. Delivery timings and courier positions come from the separate fleet simulator. The benchmark route is disabled by default and is outside the shared gateway and Vercel proxy. Restart Atlas with the default Compose configuration after running the benchmark.
+
 ## Measured on 29 November 2026
 
 The local run on an Apple M1 with OrbStack (8 visible CPUs, 1.93 GiB of Docker memory) submitted 400 HTTP batches of 5000 current-timestamp events. ClickHouse returned **2,000,000 physical rows and 2,000,000 distinct IDs** for the run. End-to-end verification took **188.458 s**, averaging **10,612.4 events/s**. All requests succeeded on their first attempt. Across 20 probes during submission, the nearest-rank p95 time to observe the sampled row was **1.494 s** and the maximum was **2.107 s**. This measures local synthetic traffic through one broker and one ClickHouse node. The report includes the individual samples and final backlog. [Raw benchmark report](../benchmarks/kafka/live-2m-2026-11-29.json)
