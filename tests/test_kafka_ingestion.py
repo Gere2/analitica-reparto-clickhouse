@@ -11,7 +11,7 @@ from uuid import uuid4
 from unittest.mock import Mock, patch
 
 from atlas.contract import validate
-from atlas.store import Conflict, Full, Store
+from atlas.store import Conflict, Full, Store, Unavailable
 from test_atlas import sample
 
 
@@ -44,6 +44,91 @@ class KafkaIngestionTests(unittest.TestCase):
             if rows:
                 return rows
         self.fail('Expected a committed Kafka record')
+
+    def submit_group(self, batches):
+        # Force one group with a known order for overlapping requests.
+        with patch('atlas.kafka_store.GROUP_SIZE', len(batches)), \
+             patch('atlas.kafka_store.GROUP_WAIT_SECONDS', 2), \
+             ThreadPoolExecutor(max_workers=len(batches)) as pool:
+            replies = []
+            for index, batch in enumerate(batches, 1):
+                replies.append(pool.submit(self.store.accept, batch))
+                if index < len(batches):
+                    deadline = time.monotonic() + 1.5
+                    while time.monotonic() < deadline:
+                        with self.store.admission_ready:
+                            if len(self.store.admissions) == index:
+                                break
+                        time.sleep(.005)
+                    else:
+                        self.fail('Request did not enter the admission group')
+            return replies
+
+    def test_group_commits_records_and_receipts_once_without_mixing_request_outcomes(self):
+        self.store = self.open_store(max_pending=10)
+        first, second, rejected = (validate(sample()) for _ in range(3))
+        producer = Mock(wraps=self.store.producer)
+        self.store.producer = producer
+        with patch.object(self.store, 'checkpoint', wraps=self.store.checkpoint) as checkpoint:
+            replies = self.submit_group([[first], [rejected, dict(first, city_id='changed')], [first], [second]])
+            checkpoint.assert_called_once()
+        self.assertEqual(replies[0].result()['accepted'], 1)
+        with self.assertRaises(Conflict):
+            replies[1].result()
+        self.assertEqual(replies[2].result()['duplicates'], 1)
+        self.assertEqual(replies[3].result()['accepted'], 1)
+        producer.commit_transaction.assert_called_once()
+        self.assertEqual([call.kwargs['key'] for call in producer.produce.call_args_list], ['1', '2'])
+        totals = self.store.status()
+        self.assertEqual((totals['accepted'], totals['requests'], totals['duplicates']), (2, 3, 1))
+        self.assertEqual(self.store.accept([rejected])['accepted'], 1)
+
+    def test_recovers_all_records_when_a_group_checkpoint_fails(self):
+        from atlas.kafka_store import KafkaStore
+
+        self.store = self.open_store(max_pending=5)
+        orders = [[validate(sample())], [validate(sample())]]
+        with patch.object(self.store, 'checkpoint', side_effect=Unavailable('simulated receipt failure')) as checkpoint:
+            replies = self.submit_group(orders)
+            checkpoint.assert_called_once()
+        for reply in replies:
+            with self.assertRaises(Unavailable):
+                reply.result()
+        self.assertEqual(self.store.status()['accepted'], 0)
+        self.close_store()
+        with patch.object(KafkaStore, 'restore_receipts', autospec=True,
+                          side_effect=KafkaStore.restore_receipts) as replay:
+            self.store = self.open_store(max_pending=5)
+            replay.assert_called_once()
+            records = replay.call_args.args[1]
+            self.assertEqual([total for total, _ in records], [1, 2])
+        self.assertEqual(self.store.status()['accepted'], 2)
+        for order in orders:
+            self.assertEqual(self.store.accept(order)['duplicates'], 1)
+        self.assertEqual(self.store.status()['pending'], 2)
+        self.close_store()
+        with patch.object(KafkaStore, 'restore_receipts', autospec=True,
+                          side_effect=KafkaStore.restore_receipts) as replay:
+            self.store = self.open_store(max_pending=5)
+            replay.assert_not_called()
+        self.assertEqual(self.store.status()['accepted'], 2)
+
+    def test_replay_sequence_error_preserves_the_previous_checkpoint(self):
+        from atlas.kafka_store import encode, receipt
+
+        self.store = self.open_store()
+        first, second = (validate(sample()) for _ in range(2))
+        at = datetime.now(timezone.utc).isoformat()
+        with self.store.db.begin() as tx:
+            previous_offset = tx.get(b'offset')
+        records = [(1, encode(dict(first, ingested_at=at))), (3, encode(dict(second, ingested_at=at)))]
+        with self.assertRaisesRegex(RuntimeError, 'sequence differs'):
+            self.store.restore_receipts(records, 10)
+        with self.store.db.begin() as tx:
+            self.assertEqual(tx.get(b'offset'), previous_offset)
+            self.assertIsNone(tx.get(receipt(first)[0]))
+            self.assertIsNone(tx.get(receipt(second)[0]))
+        self.assertEqual(self.store.status()['accepted'], 0)
 
     def test_concurrent_admission_conflict_capacity_and_replay(self):
         self.store = self.open_store()

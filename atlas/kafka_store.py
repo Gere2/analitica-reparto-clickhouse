@@ -4,6 +4,9 @@ import hashlib
 import json
 import threading
 import time
+from collections import deque
+from concurrent.futures import Future
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from uuid import UUID
@@ -16,6 +19,17 @@ from atlas.store import Conflict, Full, Unavailable
 
 TOPIC = 'atlas.events.v1'
 MAX_BYTES = 16 * 1024 * 1024
+GROUP_SIZE = 4
+GROUP_WAIT_SECONDS = .004
+REPLAY_BATCH_SIZE = 4
+
+
+@dataclass
+class Admission:
+    prepared: list
+    previously_accepted: bool
+    reply: Future
+    queued_at: float
 
 
 def encode(obj):
@@ -49,7 +63,9 @@ class KafkaStore:
         fcntl.flock(self.owner, fcntl.LOCK_EX | fcntl.LOCK_NB)
         self.db = lmdb.open(str(directory / 'receipts.lmdb'), map_size=32 * 1024**3)
         self.max_pending = max_pending
-        self.writer = threading.Lock()
+        self.admissions = deque()
+        self.admission_ready = threading.Condition()
+        self.closing = False
         self.brokers = brokers
         self.topic = topic
         group = 'atlas-clickhouse-v1' if topic == TOPIC else topic + '.clickhouse'
@@ -62,7 +78,16 @@ class KafkaStore:
         except KafkaException as exc:
             if exc.args[0].code() != KafkaError.TOPIC_ALREADY_EXISTS:
                 raise
-        info = self.admin.describe_topics(TopicCollection([topic]), request_timeout=10)[topic].result()
+        # The controller can confirm creation before broker metadata sees the topic.
+        deadline = time.monotonic() + 5
+        while True:
+            try:
+                info = self.admin.describe_topics(TopicCollection([topic]), request_timeout=10)[topic].result()
+                break
+            except KafkaException as exc:
+                if exc.args[0].code() != KafkaError.UNKNOWN_TOPIC_OR_PART or time.monotonic() >= deadline:
+                    raise
+                time.sleep(.1)
         if [p.id for p in info.partitions] != [0]:
             raise RuntimeError('Atlas requires one ordered partition on ' + topic)
         identity = str(info.topic_id).encode()
@@ -91,8 +116,14 @@ class KafkaStore:
         self.consumer.assign([TopicPartition(self.topic, 0, max(0, committed.offset))])
         self.producer = None
         self.restore()
+        self.writer = threading.Thread(target=self.write_admissions, daemon=True)
+        self.writer.start()
         from atlas.migrate_outbox import import_legacy
-        import_legacy(self, directory / 'outbox.sqlite')
+        try:
+            import_legacy(self, directory / 'outbox.sqlite')
+        except Exception:
+            self.close()
+            raise
 
     def check_broker(self):
         try:
@@ -123,6 +154,9 @@ class KafkaStore:
             if not low <= offset <= end:
                 raise RuntimeError('Kafka log and receipt volume have incompatible offsets')
             reader.assign([TopicPartition(self.topic, 0, offset)])
+            checkpoint = offset
+            records = []
+            buffered_bytes = 0
             deadline = time.monotonic() + 30
             while offset < end:
                 msg = reader.poll(1)
@@ -134,23 +168,38 @@ class KafkaStore:
                     offset = msg.offset()
                 else:
                     check(msg)
+                    value = msg.value()
+                    records.append((int(msg.key()), value))
+                    buffered_bytes += len(value)
                     offset = msg.offset() + 1
-                    with self.db.begin(write=True) as tx:
-                        lines = msg.value().splitlines()
-                        if number(tx, b'stream_accepted') + len(lines) != int(msg.key()):
-                            raise RuntimeError('Kafka batch sequence differs from the receipt index')
-                        for line in lines:
-                            event = json.loads(line)
-                            del event['ingested_at']
-                            tx.put(*receipt(event))
-                        tx.put(b'stream_accepted', msg.key())
-                        tx.put(b'offset', str(offset).encode())
+                    if len(records) >= REPLAY_BATCH_SIZE or buffered_bytes >= MAX_BYTES:
+                        self.restore_receipts(records, offset)
+                        checkpoint = offset
+                        records = []
+                        buffered_bytes = 0
                 deadline = time.monotonic() + 30
-            with self.db.begin(write=True) as tx:
-                tx.put(b'offset', str(end).encode())
+            if records or checkpoint != end:
+                self.restore_receipts(records, end)
         finally:
             reader.close()
         self.producer = producer
+
+    def restore_receipts(self, records, offset):
+        # Advance the indexed offset only with the receipt IDs it covers.
+        with self.db.begin(write=True) as tx:
+            accepted = number(tx, b'stream_accepted')
+            for total, value in records:
+                lines = value.splitlines()
+                accepted += len(lines)
+                if accepted != total:
+                    raise RuntimeError('Kafka batch sequence differs from the receipt index')
+                for line in lines:
+                    event = json.loads(line)
+                    del event['ingested_at']
+                    tx.put(*receipt(event))
+            if records:
+                tx.put(b'stream_accepted', str(accepted).encode())
+            tx.put(b'offset', str(offset).encode())
 
     def accept(self, events):
         # Canonical hashes exclude the server receipt timestamp, including on legacy replay.
@@ -158,68 +207,131 @@ class KafkaStore:
 
     def submit(self, items, previously_accepted=False):
         prepared = [(event, at, *receipt(event)) for event, at in items]
-        with self.writer:
+        reply = Future()
+        with self.admission_ready:
+            if self.closing:
+                raise Unavailable('Atlas is shutting down. Retry the same IDs.')
+            self.admissions.append(Admission(prepared, previously_accepted, reply, time.monotonic()))
+            self.admission_ready.notify()
+        return reply.result()
+
+    def write_admissions(self):
+        while True:
+            with self.admission_ready:
+                self.admission_ready.wait_for(lambda: self.admissions or self.closing)
+                if not self.admissions:
+                    return
+                remaining = self.admissions[0].queued_at + GROUP_WAIT_SECONDS - time.monotonic()
+                if remaining > 0:
+                    self.admission_ready.wait_for(
+                        lambda: len(self.admissions) >= GROUP_SIZE or self.closing, remaining)
+                group = [self.admissions.popleft() for _ in range(min(GROUP_SIZE, len(self.admissions)))]
             try:
                 if self.producer is None:
                     self.restore()
-                return self.send_batch(prepared, previously_accepted)
+                outcomes = self.send_group(group)
             except (KafkaException, BufferError) as exc:
                 # A commit timeout is ambiguous. Fence and replay before the next admission.
                 self.producer = None
-                raise Unavailable('Kafka unavailable. Retry the same IDs.') from exc
+                for request in group:
+                    error = Unavailable('Kafka unavailable. Retry the same IDs.')
+                    error.__cause__ = exc
+                    request.reply.set_exception(error)
+                continue
+            except Exception as exc:
+                self.producer = None
+                for request in group:
+                    request.reply.set_exception(exc)
+                continue
+            for request, outcome in zip(group, outcomes):
+                if isinstance(outcome, Exception):
+                    request.reply.set_exception(outcome)
+                else:
+                    request.reply.set_result(outcome)
 
-    def send_batch(self, prepared, previously_accepted):
+    def prepare_admission(self, request, tx, staged, accepted):
         new = {}
         payload = []
         now = datetime.now(timezone.utc).isoformat(timespec='milliseconds')
+        for event, at, key, digest in request.prepared:
+            prior = new.get(key) or staged.get(key) or tx.get(key)
+            if prior is not None:
+                if prior != digest:
+                    raise Conflict('The same event_id has different content. Batch rejected.')
+                continue
+            new[key] = digest
+            payload.append(encode(dict(event, ingested_at=at or now)))
+        total = accepted + len(new)
+        if new and not request.previously_accepted and total - self.published_total > self.max_pending:
+            raise Full('Queue full. Retry the same batch later.')
+        data = b'\n'.join(payload)
+        if len(data) >= MAX_BYTES - 1024:
+            raise ValueError('Normalized Kafka batch is too large.')
+        duplicates = len(request.prepared) - len(new)
+        return new, data, {'received': len(request.prepared), 'accepted': len(new), 'duplicates': duplicates,
+                           'state': 'queued' if new else 'already_accepted'}
+
+    def send_group(self, group):
+        records = []
+        staged = {}
+        outcomes = []
+        requests = duplicates = 0
         with self.db.begin() as tx:
             accepted = number(tx, b'stream_accepted')
-            for event, at, key, digest in prepared:
-                prior = new.get(key) or tx.get(key)
-                if prior is not None:
-                    if prior != digest:
-                        raise Conflict('The same event_id has different content. Batch rejected.')
+            for request in group:
+                try:
+                    new, data, result = self.prepare_admission(request, tx, staged, accepted)
+                except (Full, ValueError) as exc:
+                    outcomes.append(exc)
                     continue
-                new[key] = digest
-                payload.append(encode(dict(event, ingested_at=at or now)))
-        total = accepted + len(new)
-        if new and not previously_accepted and total - self.published_total > self.max_pending:
-            raise Full('Queue full. Retry the same batch later.')
-        if new:
-            data = b'\n'.join(payload)
-            if len(data) >= MAX_BYTES - 1024:
-                raise ValueError('Normalized Kafka batch is too large.')
-            # One atomic record per accepted batch, including mixed-stream checkouts.
-            delivered = []
-            self.producer.begin_transaction()
-            self.producer.produce(self.topic, partition=0, key=str(total), value=data,
-                                  on_delivery=lambda err, msg: delivered.append((err, msg.offset())))
-            try:
-                self.producer.commit_transaction(15)
-            except KafkaException as exc:
-                if not exc.args[0].retriable():
-                    raise
-                # Resume the same commit once. A second failure goes through
-                # submit()'s fence-and-recover path for uncertain receipts.
-                self.producer.commit_transaction(15)
-            if not delivered or delivered[0][0] is not None:
-                self.producer = None
-                raise Unavailable('Kafka delivery is uncertain. Retry the same IDs.')
-        duplicates = len(prepared) - len(new)
+                if new:
+                    staged.update(new)
+                    accepted += len(new)
+                    records.append((accepted, data))
+                if not request.previously_accepted:
+                    duplicates += result['duplicates']
+                    requests += 1
+                outcomes.append(result)
+
+        # Keep one Kafka record per admitted request and monotonic accepted counts
+        # so old readers and checkpoint recovery can still consume the log.
+        offset = self.commit_records(records) if records else None
+        if staged or requests:
+            self.checkpoint(staged, accepted, offset, requests, duplicates)
+        return outcomes
+
+    def commit_records(self, records):
+        delivered = []
+
+        def on_delivery(error, message):
+            delivered.append((error, message.offset() if error is None else None))
+
+        self.producer.begin_transaction()
+        for total, data in records:
+            self.producer.produce(self.topic, partition=0, key=str(total), value=data, on_delivery=on_delivery)
+        try:
+            self.producer.commit_transaction(15)
+        except KafkaException as exc:
+            if not exc.args[0].retriable():
+                raise
+            # Resume the same commit once. A second failure is fenced and replayed.
+            self.producer.commit_transaction(15)
+        if len(delivered) != len(records) or any(error is not None for error, _ in delivered):
+            raise Unavailable('Kafka delivery is uncertain. Retry the same IDs.')
+        return max(offset for _, offset in delivered) + 1
+
+    def checkpoint(self, staged, accepted, offset, requests, duplicates):
         try:
             with self.db.begin(write=True) as tx:
-                if new:
-                    tx.cursor().putmulti(list(new.items()))
-                    tx.put(b'stream_accepted', str(total).encode())
-                    tx.put(b'offset', str(delivered[0][1] + 1).encode())
-                if not previously_accepted:
+                if staged:
+                    tx.cursor().putmulti(list(staged.items()))
+                    tx.put(b'stream_accepted', str(accepted).encode())
+                    tx.put(b'offset', str(offset).encode())
+                if requests:
                     increment(tx, b'stat/duplicates', duplicates)
-                    increment(tx, b'stat/requests')
+                    increment(tx, b'stat/requests', requests)
         except lmdb.Error as exc:
-            self.producer = None
             raise Unavailable('Could not checkpoint Kafka receipts. Retry the same IDs.') from exc
-        return {'received': len(prepared), 'accepted': len(new), 'duplicates': duplicates,
-                'state': 'queued' if new else 'already_accepted'}
 
     def pending(self, limit):
         # Hold the messages through insert AND commit. A failed second table insert
@@ -274,6 +386,10 @@ class KafkaStore:
             return json.loads(raw) if raw else None
 
     def close(self):
+        with self.admission_ready:
+            self.closing = True
+            self.admission_ready.notify_all()
+        self.writer.join()
         self.consumer.close()
         self.db.close()
         self.owner.close()
