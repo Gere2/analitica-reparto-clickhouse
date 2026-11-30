@@ -6,6 +6,9 @@ const escapeHTML=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<
 const clock=value=>value?new Date(value.replace(' ','T')+'Z').toLocaleTimeString('en-GB'): '—';
 const states={created:'Created',preparing:'Preparing',picked_up:'Picked up',en_route:'On the way',delivered:'Delivered',cancelled:'Cancelled'};
 let selected='',lastData=null,lastSimulation={},refreshTimer=null,fetching=false,controlling=false,manualEvent=null;
+const liveRefreshInterval = 2000;
+const maxRetryInterval = 30000;
+let refreshInterval = liveRefreshInterval;
 let navigationFetching=false,navigationAt=0,navigationOrigin='';
 let trackFetching=false,showAllCustomers=false;
 const decisionLabel=mode=>({ollama:'Local AI',traffic:'Traffic simulator',policy:'Test policy',system:'System'}[mode]||mode);
@@ -127,16 +130,18 @@ async function poll(){
     const [data,queue]=await Promise.all([request('/api/operations'),request('/api/status')]);
     renderOperations(data);$('pending').textContent=fmt.format(queue.pending);loadNavigation();
     if (recordedBenchmark) recordedBenchmark.hidden = true;
+    refreshInterval = liveRefreshInterval;
     const state=lastSimulation.error?`Simulation stopped: ${lastSimulation.error}`:lastSimulation.running?`Simulation running · ${lastSimulation.fleet} couriers · requested interval: ${lastSimulation.interval_seconds} s`:'Simulation stopped; the history is kept';
     $('status').textContent=`${state}. Last query: ${new Date().toLocaleTimeString('en-GB')}${lastSimulation.run_id?` · run ${lastSimulation.run_id.slice(0,8)}`:''}.`;
     showError(queue.publisher_error?`Publishing is retrying: ${queue.publisher_error}. Accepted events stay in the queue.`:lastSimulation.error||(lastSimulation.traffic_state==='error'?'The traffic simulator stopped because of an error. Check the queue and restart the run.':'')||(lastSimulation.agent_state==='error'?'Decisions stopped after three errors. Check Ollama and restart the run; deliveries already created keep progressing.':''));
   }catch(error){
     if (recordedBenchmark) recordedBenchmark.hidden = false;
+    if (readOnly) refreshInterval = Math.min(refreshInterval * 2, maxRetryInterval);
     showError(error.message);
     $('status').textContent=lastData?'Showing the last live response. Retrying automatically.':'Waiting for the first live response. Retrying automatically.';
     $('freshness').textContent=lastData?.couriers?.length?'Query failed · last known positions':'No live positions available';
   }
-  finally{fetching=false;clearTimeout(refreshTimer);refreshTimer=setTimeout(poll,2000);}
+  finally{fetching=false;clearTimeout(refreshTimer);refreshTimer=setTimeout(poll,refreshInterval);}
 }
 async function control(action){
   controlling=true;buttons();
