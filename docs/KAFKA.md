@@ -34,6 +34,23 @@ In a separate recovery run, Kafka accepted one event while ClickHouse was stoppe
 
 A local client also submitted a manual order through the mini-app checkout API. ClickHouse linked the checkout click, purchase and five delivery states to the same order. One simulated courier produced 49 GPS samples. A repeated request returned HTTP 200, changing the basket under the same order ID returned 409, and the original amount remained EUR 17.56. [Checkout and delivery report](../benchmarks/kafka/manual-checkout-2026-11-29.json)
 
+## Reproduced on the Windows demo server on 30 November 2026
+
+The demo server ran commit `645f455` from `main` with Docker Desktop and the existing Compose volumes. After the SQLite outbox migration to LMDB, the Kafka-backed status reported 21,108,027 accepted and published events with zero pending. The Windows run used the same 2,000,000 synthetic events and 5,000-event HTTP batches as the Mac run.
+
+| Measurement | Mac lab | Windows demo server |
+| --- | ---: | ---: |
+| Events accepted by HTTP | 2,000,000 | 2,000,000 |
+| ClickHouse rows / distinct event IDs | 2,000,000 / 2,000,000 | 2,000,000 / 2,000,000 |
+| End-to-end time | 188.458 s | 213.0 s |
+| End-to-end rate | 10,612.4 events/s | 9,389.7 events/s |
+| p95 sample visibility during ingestion | 1,494.2 ms | 766.0 ms |
+| Slowest visibility sample | 2,106.7 ms | 907.0 ms |
+| HTTP retries / duplicates | 0 / 0 | 0 / 0 |
+| Pending events at the end | 0 | 0 |
+
+Visibility uses 20 probes per run. The Windows report recorded 23,108,027 accepted and published events in total after the run, an increase of 2,000,000. These runs measure the local HTTP → Kafka → ClickHouse path on each machine. Public dashboard availability is checked separately through the gateway and Vercel.
+
 ## Upgrade an existing installation
 
 1. Stop traffic and the old API as described in the [host update guide](DEMO-GUIDE.md). Keep the same Compose project and its existing `atlas_queue` and `clickhouse_data` volumes.
