@@ -84,6 +84,8 @@ class KafkaIngestionTests(unittest.TestCase):
         self.assertEqual(self.store.accept([rejected])['accepted'], 1)
 
     def test_recovers_all_records_when_a_group_checkpoint_fails(self):
+        from atlas.kafka_store import KafkaStore
+
         self.store = self.open_store(max_pending=5)
         orders = [[validate(sample())], [validate(sample())]]
         with patch.object(self.store, 'checkpoint', side_effect=Unavailable('simulated receipt failure')) as checkpoint:
@@ -94,11 +96,39 @@ class KafkaIngestionTests(unittest.TestCase):
                 reply.result()
         self.assertEqual(self.store.status()['accepted'], 0)
         self.close_store()
-        self.store = self.open_store(max_pending=5)
+        with patch.object(KafkaStore, 'restore_receipts', autospec=True,
+                          side_effect=KafkaStore.restore_receipts) as replay:
+            self.store = self.open_store(max_pending=5)
+            replay.assert_called_once()
+            records = replay.call_args.args[1]
+            self.assertEqual([total for total, _ in records], [1, 2])
         self.assertEqual(self.store.status()['accepted'], 2)
         for order in orders:
             self.assertEqual(self.store.accept(order)['duplicates'], 1)
         self.assertEqual(self.store.status()['pending'], 2)
+        self.close_store()
+        with patch.object(KafkaStore, 'restore_receipts', autospec=True,
+                          side_effect=KafkaStore.restore_receipts) as replay:
+            self.store = self.open_store(max_pending=5)
+            replay.assert_not_called()
+        self.assertEqual(self.store.status()['accepted'], 2)
+
+    def test_replay_sequence_error_preserves_the_previous_checkpoint(self):
+        from atlas.kafka_store import encode, receipt
+
+        self.store = self.open_store()
+        first, second = (validate(sample()) for _ in range(2))
+        at = datetime.now(timezone.utc).isoformat()
+        with self.store.db.begin() as tx:
+            previous_offset = tx.get(b'offset')
+        records = [(1, encode(dict(first, ingested_at=at))), (3, encode(dict(second, ingested_at=at)))]
+        with self.assertRaisesRegex(RuntimeError, 'sequence differs'):
+            self.store.restore_receipts(records, 10)
+        with self.store.db.begin() as tx:
+            self.assertEqual(tx.get(b'offset'), previous_offset)
+            self.assertIsNone(tx.get(receipt(first)[0]))
+            self.assertIsNone(tx.get(receipt(second)[0]))
+        self.assertEqual(self.store.status()['accepted'], 0)
 
     def test_concurrent_admission_conflict_capacity_and_replay(self):
         self.store = self.open_store()

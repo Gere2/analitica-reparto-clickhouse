@@ -21,6 +21,7 @@ TOPIC = 'atlas.events.v1'
 MAX_BYTES = 16 * 1024 * 1024
 GROUP_SIZE = 4
 GROUP_WAIT_SECONDS = .004
+REPLAY_BATCH_SIZE = 4
 
 
 @dataclass
@@ -28,6 +29,7 @@ class Admission:
     prepared: list
     previously_accepted: bool
     reply: Future
+    queued_at: float
 
 
 def encode(obj):
@@ -152,6 +154,9 @@ class KafkaStore:
             if not low <= offset <= end:
                 raise RuntimeError('Kafka log and receipt volume have incompatible offsets')
             reader.assign([TopicPartition(self.topic, 0, offset)])
+            checkpoint = offset
+            records = []
+            buffered_bytes = 0
             deadline = time.monotonic() + 30
             while offset < end:
                 msg = reader.poll(1)
@@ -163,23 +168,38 @@ class KafkaStore:
                     offset = msg.offset()
                 else:
                     check(msg)
+                    value = msg.value()
+                    records.append((int(msg.key()), value))
+                    buffered_bytes += len(value)
                     offset = msg.offset() + 1
-                    with self.db.begin(write=True) as tx:
-                        lines = msg.value().splitlines()
-                        if number(tx, b'stream_accepted') + len(lines) != int(msg.key()):
-                            raise RuntimeError('Kafka batch sequence differs from the receipt index')
-                        for line in lines:
-                            event = json.loads(line)
-                            del event['ingested_at']
-                            tx.put(*receipt(event))
-                        tx.put(b'stream_accepted', msg.key())
-                        tx.put(b'offset', str(offset).encode())
+                    if len(records) >= REPLAY_BATCH_SIZE or buffered_bytes >= MAX_BYTES:
+                        self.restore_receipts(records, offset)
+                        checkpoint = offset
+                        records = []
+                        buffered_bytes = 0
                 deadline = time.monotonic() + 30
-            with self.db.begin(write=True) as tx:
-                tx.put(b'offset', str(end).encode())
+            if records or checkpoint != end:
+                self.restore_receipts(records, end)
         finally:
             reader.close()
         self.producer = producer
+
+    def restore_receipts(self, records, offset):
+        # Advance the indexed offset only with the receipt IDs it covers.
+        with self.db.begin(write=True) as tx:
+            accepted = number(tx, b'stream_accepted')
+            for total, value in records:
+                lines = value.splitlines()
+                accepted += len(lines)
+                if accepted != total:
+                    raise RuntimeError('Kafka batch sequence differs from the receipt index')
+                for line in lines:
+                    event = json.loads(line)
+                    del event['ingested_at']
+                    tx.put(*receipt(event))
+            if records:
+                tx.put(b'stream_accepted', str(accepted).encode())
+            tx.put(b'offset', str(offset).encode())
 
     def accept(self, events):
         # Canonical hashes exclude the server receipt timestamp, including on legacy replay.
@@ -191,7 +211,7 @@ class KafkaStore:
         with self.admission_ready:
             if self.closing:
                 raise Unavailable('Atlas is shutting down. Retry the same IDs.')
-            self.admissions.append(Admission(prepared, previously_accepted, reply))
+            self.admissions.append(Admission(prepared, previously_accepted, reply, time.monotonic()))
             self.admission_ready.notify()
         return reply.result()
 
@@ -201,8 +221,10 @@ class KafkaStore:
                 self.admission_ready.wait_for(lambda: self.admissions or self.closing)
                 if not self.admissions:
                     return
-                self.admission_ready.wait_for(
-                    lambda: len(self.admissions) >= GROUP_SIZE or self.closing, GROUP_WAIT_SECONDS)
+                remaining = self.admissions[0].queued_at + GROUP_WAIT_SECONDS - time.monotonic()
+                if remaining > 0:
+                    self.admission_ready.wait_for(
+                        lambda: len(self.admissions) >= GROUP_SIZE or self.closing, remaining)
                 group = [self.admissions.popleft() for _ in range(min(GROUP_SIZE, len(self.admissions)))]
             try:
                 if self.producer is None:
