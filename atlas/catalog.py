@@ -8,6 +8,12 @@ NAMES=['Casa Río','Mesa Verde','Barrio Bento','La Cocina Azul','Horno Central',
        'Cuchara Norte','Pasta de Casa','Curry del Barrio','Huerta y Pan','La Mesa Roja','Nómada Bowl']
 FALLBACK=['Vegetable bowl','House menu','Salad of the day']
 
+def demo_catalog(ch):
+    return {
+        'restaurants': ch.query('SELECT * EXCEPT version FROM delivery_atlas.demo_restaurants FINAL ORDER BY restaurant_id'),
+        'products': ch.query('SELECT * EXCEPT version FROM delivery_atlas.demo_products FINAL ORDER BY product_id'),
+    }
+
 def seed_demo_catalog(ch):
     if int(ch.query('SELECT count() AS n FROM delivery_atlas.demo_products FINAL')[0]['n'])==36 and int(ch.query('SELECT count() AS n FROM delivery_atlas.demo_restaurants FINAL')[0]['n'])==12:
         return

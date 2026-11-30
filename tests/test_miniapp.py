@@ -13,6 +13,7 @@ from uuid import uuid4
 
 from atlas.commerce import CommerceEngine, MANUAL_SOURCE
 from atlas.clickhouse import ClickHouse
+from atlas.order_benchmark import SOURCE, order_batch
 from atlas.server import Publisher, make_handler
 from atlas.simulation import Simulator
 from atlas.store import Conflict, Store
@@ -96,6 +97,37 @@ class ManualCheckoutTests(unittest.TestCase):
         delivered = next(r for r in final if r['_stream'] == 'order_events' and r['status'] == 'delivered')
         self.assertEqual(delivered['order_id'], body['order_id'])
         self.assertFalse(any(r['_stream'] == 'customer_activity' and r['action'] == 'delivery_completed' for r in final))
+
+
+class SyntheticOrderBatchTests(unittest.TestCase):
+    def test_batch_links_three_synthetic_rows_and_replays_immutable_ids(self):
+        at = datetime.now(timezone.utc)
+        payload = {'run_id': str(uuid4()), 'offset': 0, 'count': 2, 'event_time': at.isoformat()}
+        rows = order_batch(payload, catalog())
+        self.assertEqual(len(rows), 6)
+        for click, purchase, created in (rows[:3], rows[3:]):
+            self.assertEqual(click['source'], SOURCE)
+            self.assertEqual(purchase['checkout_event_id'], click['event_id'])
+            self.assertEqual((purchase['order_id'], created['order_id']), (click['order_id'],) * 2)
+            self.assertEqual(created['status'], 'created')
+            self.assertEqual(created['amount_minor'], purchase['items'][0][2])
+            self.assertTrue(all(row['source_kind'] == 'synthetic' for row in (click, purchase, created)))
+        self.assertNotEqual(rows[0]['order_id'], rows[3]['order_id'])
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Store(Path(tmp) / 'outbox.sqlite')
+            self.assertEqual(store.accept(rows)['accepted'], 6)
+            self.assertEqual(store.accept(order_batch(payload, catalog()))['duplicates'], 6)
+            shifted = dict(payload, offset=1, event_time=(at + timedelta(seconds=1)).isoformat())
+            with self.assertRaises(Conflict):
+                store.accept(order_batch(shifted, catalog()))
+            self.assertEqual(store.status()['accepted'], 6)
+
+    def test_malformed_benchmark_ranges_are_rejected(self):
+        payload = {'run_id': str(uuid4()), 'offset': 0, 'count': 1,
+                   'event_time': datetime.now(timezone.utc).isoformat()}
+        for invalid in ({'count': 1501}, {'count': True}, {'offset': -1}, {'event_time': 0}, {'run_id': 'invalid'}):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                order_batch(dict(payload, **invalid), catalog())
 
 
 class FakeCH:
@@ -189,6 +221,10 @@ class EndpointTests(unittest.TestCase):
     def test_without_customer_run_nothing_is_created(self):
         status, data = self.post('/api/checkout', request())
         self.assertEqual((status, data['code']), (409, 'no_customer_run'))
+        self.assertEqual(self.store.status()['accepted'], 0)
+
+    def test_order_benchmark_is_disabled_by_default(self):
+        self.assertEqual(self.post('/api/benchmark-orders', {})[0], 404)
         self.assertEqual(self.store.status()['accepted'], 0)
 
     def test_checkout_queued_then_retry_returns_200(self):

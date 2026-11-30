@@ -15,8 +15,9 @@ from atlas.contract import validate, KINDS, ACTIONS
 from atlas.store import Conflict, Full, Unavailable
 from atlas.operations import validate_operation
 from atlas.simulation import Simulator
-from atlas.catalog import seed_demo_catalog
+from atlas.catalog import demo_catalog, seed_demo_catalog
 from atlas.analytics import Analytics, ROUTES as ANALYTICS_ROUTES, validate_filters
+from atlas.order_benchmark import order_batch
 from uuid import UUID
 
 MAX_BATCH = 5000
@@ -112,6 +113,7 @@ def make_handler(store, ch, publisher, simulator):
     classroom = Classroom(store, simulator, ch)
     operations_reader = OperationsReader(ch)
     analytics_reader = AnalyticsReader(ch)
+    benchmark_enabled = os.environ.get('ATLAS_ENABLE_ORDER_BENCHMARK') == '1'
     class Handler(BaseHTTPRequestHandler):
         def send_json(self, data, status=200):
             raw = json.dumps(data, ensure_ascii=False).encode()
@@ -129,7 +131,8 @@ def make_handler(store, ch, publisher, simulator):
 
         def do_POST(self):
             route=urlparse(self.path).path
-            if route not in {'/api/events','/api/operations','/api/simulation/start','/api/simulation/stop','/api/checkout','/api/classroom-order','/api/classroom-open','/api/classroom-close'}:
+            benchmark = benchmark_enabled and route == '/api/benchmark-orders'
+            if not benchmark and route not in {'/api/events','/api/operations','/api/simulation/start','/api/simulation/stop','/api/checkout','/api/classroom-order','/api/classroom-open','/api/classroom-close'}:
                 return self.send_json({'error':'Unknown route'}, 404)
             self.connection.settimeout(15)
             try:
@@ -140,6 +143,9 @@ def make_handler(store, ch, publisher, simulator):
                 if len(raw) != size:
                     raise ValueError('Incomplete body')
                 data = json.loads(raw)
+                if benchmark:
+                    result = store.accept(order_batch(data, demo_catalog(ch)))
+                    return self.send_json(result, 202 if result['accepted'] else 200)
                 if route.startswith('/api/classroom-'):
                     try:
                         if route == '/api/classroom-order':
@@ -247,8 +253,7 @@ def make_handler(store, ch, publisher, simulator):
                 if parsed.path=='/api/datasets':
                     return self.send_json(ch.datasets())
                 if parsed.path=='/api/demo-catalog':
-                    return self.send_json({'restaurants':ch.query('SELECT * EXCEPT version FROM delivery_atlas.demo_restaurants FINAL ORDER BY restaurant_id'),
-                        'products':ch.query('SELECT * EXCEPT version FROM delivery_atlas.demo_products FINAL ORDER BY product_id'),
+                    return self.send_json({**demo_catalog(ch),
                         'meaning':'Fictional restaurants, coordinates and prices. Product names keep their provenance per field.'})
                 if parsed.path=='/api/inventory':
                     # Metadata, not expensive repeated full counts of all historical tables.
