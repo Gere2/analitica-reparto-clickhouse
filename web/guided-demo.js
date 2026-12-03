@@ -72,6 +72,7 @@ const steps = [
 const frame = document.getElementById("demo");
 const picker = document.getElementById("step-picker");
 const status = document.getElementById("status");
+const recordedBenchmark = document.getElementById("recorded-benchmark");
 const guide = document.querySelector(".guide");
 const desktop = matchMedia("(min-width: 1200px)");
 let index = 0;
@@ -159,6 +160,10 @@ function targetFor(step) {
 }
 function reveal(scroll = false) {
   if (!ready) return false;
+  const doc = frame.contentDocument;
+  if (recordedBenchmark) {
+    recordedBenchmark.hidden = !doc.querySelector("#recorded-benchmark:not([hidden]), #analytics-error:not([hidden])");
+  }
   const step = steps[index];
   const target = targetFor(step);
   if (!target) return false;
@@ -182,7 +187,6 @@ function reveal(scroll = false) {
       frame.contentWindow.scrollBy({top: -(guide.offsetHeight + 44), behavior: "instant"});
     }
   }
-  const doc = frame.contentDocument;
   const error = [...doc.querySelectorAll("#error, #analytics-error")].find(el => !el.hidden && el.textContent.trim());
   if (error) {
     status.textContent = "The dashboard cannot load data. Check its error message, then retry.";
@@ -244,6 +248,7 @@ function waitForTarget() {
   check();
 }
 function showStep(next) {
+  if (recordedBenchmark) recordedBenchmark.hidden = true;
   index = Math.max(0, Math.min(steps.length - 1, next));
   clearTimeout(timer);
   generation++;
