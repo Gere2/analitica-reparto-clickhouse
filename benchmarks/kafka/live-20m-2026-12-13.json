@@ -1,0 +1,4753 @@
+{
+  "run_id": "9c11ba97-6ffe-435c-8cf1-0bb95fa0a5e6",
+  "commit": "0dfd5eb7c4c013ba937d136ee9f639aff3dc0d83",
+  "started_at": "2026-12-13T19:08:04.167657+00:00",
+  "transport": "kafka",
+  "source_kind": "synthetic",
+  "planned_events": 20000000,
+  "batch_size": 5000,
+  "starting_disks": {
+    "host_free_MiB": 243149,
+    "clickhouse_disk_free_MiB": 916904
+  },
+  "status": "failed",
+  "checked_at": "2026-12-13T20:27:50.949362+00:00",
+  "http_accepted": 19980000,
+  "http_duplicates": 20000,
+  "http_retries": 5,
+  "submission_seconds": 4781.188,
+  "last_event_visible_by_seconds": 4781.485,
+  "events_per_second": null,
+  "clickhouse_counts": {
+    "physical": 20000000,
+    "distinct_ids": 20000000
+  },
+  "physical_duplicate_rows": 0,
+  "pending_global": 0,
+  "latency_generation_to_visible": {
+    "samples": 200,
+    "p50_ms": 547.0,
+    "p95_ms": 1641.0,
+    "max_ms": 12578.0
+  },
+  "latency_post_to_visible": {
+    "samples": 200,
+    "p50_ms": 469.0,
+    "p95_ms": 1563.0,
+    "max_ms": 12500.0
+  },
+  "latency_post_to_kafka_ack": {
+    "samples": 4000,
+    "p50_ms": 547.0,
+    "p95_ms": 2219.0,
+    "max_ms": 146672.0
+  },
+  "progress": [
+    {
+      "seconds": 12.063,
+      "acknowledged_before_query": 40000,
+      "visible_rows": 40000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 242468,
+      "clickhouse_disk_free_MiB": 916891
+    },
+    {
+      "seconds": 24.156,
+      "acknowledged_before_query": 135000,
+      "visible_rows": 135000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 241771,
+      "clickhouse_disk_free_MiB": 916857
+    },
+    {
+      "seconds": 36.219,
+      "acknowledged_before_query": 235000,
+      "visible_rows": 240000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 241293,
+      "clickhouse_disk_free_MiB": 916816
+    },
+    {
+      "seconds": 48.266,
+      "acknowledged_before_query": 350000,
+      "visible_rows": 350000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 241028,
+      "clickhouse_disk_free_MiB": 916772
+    },
+    {
+      "seconds": 60.328,
+      "acknowledged_before_query": 465000,
+      "visible_rows": 465000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 240762,
+      "clickhouse_disk_free_MiB": 916718
+    },
+    {
+      "seconds": 72.391,
+      "acknowledged_before_query": 575000,
+      "visible_rows": 575000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 240749,
+      "clickhouse_disk_free_MiB": 916670
+    },
+    {
+      "seconds": 84.453,
+      "acknowledged_before_query": 695000,
+      "visible_rows": 695000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 240722,
+      "clickhouse_disk_free_MiB": 916627
+    },
+    {
+      "seconds": 96.5,
+      "acknowledged_before_query": 810000,
+      "visible_rows": 810000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 240492,
+      "clickhouse_disk_free_MiB": 916570
+    },
+    {
+      "seconds": 108.563,
+      "acknowledged_before_query": 925000,
+      "visible_rows": 925000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 240484,
+      "clickhouse_disk_free_MiB": 916527
+    },
+    {
+      "seconds": 120.641,
+      "acknowledged_before_query": 1045000,
+      "visible_rows": 1050000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 240471,
+      "clickhouse_disk_free_MiB": 916474
+    },
+    {
+      "seconds": 132.703,
+      "acknowledged_before_query": 1170000,
+      "visible_rows": 1170000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 240216,
+      "clickhouse_disk_free_MiB": 916429
+    },
+    {
+      "seconds": 144.766,
+      "acknowledged_before_query": 1290000,
+      "visible_rows": 1290000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 240199,
+      "clickhouse_disk_free_MiB": 916371
+    },
+    {
+      "seconds": 156.844,
+      "acknowledged_before_query": 1410000,
+      "visible_rows": 1410000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 240139,
+      "clickhouse_disk_free_MiB": 916262
+    },
+    {
+      "seconds": 168.891,
+      "acknowledged_before_query": 1530000,
+      "visible_rows": 1530000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 239914,
+      "clickhouse_disk_free_MiB": 916216
+    },
+    {
+      "seconds": 180.985,
+      "acknowledged_before_query": 1650000,
+      "visible_rows": 1655000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 239914,
+      "clickhouse_disk_free_MiB": 916171
+    },
+    {
+      "seconds": 193.078,
+      "acknowledged_before_query": 1770000,
+      "visible_rows": 1770000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 239914,
+      "clickhouse_disk_free_MiB": 916112
+    },
+    {
+      "seconds": 205.141,
+      "acknowledged_before_query": 1870000,
+      "visible_rows": 1870000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 239914,
+      "clickhouse_disk_free_MiB": 916072
+    },
+    {
+      "seconds": 217.203,
+      "acknowledged_before_query": 1975000,
+      "visible_rows": 1975000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 239914,
+      "clickhouse_disk_free_MiB": 916034
+    },
+    {
+      "seconds": 229.375,
+      "acknowledged_before_query": 2080000,
+      "visible_rows": 2080000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 239689,
+      "clickhouse_disk_free_MiB": 915990
+    },
+    {
+      "seconds": 241.453,
+      "acknowledged_before_query": 2180000,
+      "visible_rows": 2180000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 239677,
+      "clickhouse_disk_free_MiB": 915941
+    },
+    {
+      "seconds": 253.531,
+      "acknowledged_before_query": 2280000,
+      "visible_rows": 2280000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 239676,
+      "clickhouse_disk_free_MiB": 915905
+    },
+    {
+      "seconds": 265.641,
+      "acknowledged_before_query": 2380000,
+      "visible_rows": 2380000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 239452,
+      "clickhouse_disk_free_MiB": 915858
+    },
+    {
+      "seconds": 277.735,
+      "acknowledged_before_query": 2485000,
+      "visible_rows": 2485000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 239452,
+      "clickhouse_disk_free_MiB": 915818
+    },
+    {
+      "seconds": 289.781,
+      "acknowledged_before_query": 2580000,
+      "visible_rows": 2580000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 239452,
+      "clickhouse_disk_free_MiB": 915755
+    },
+    {
+      "seconds": 301.844,
+      "acknowledged_before_query": 2675000,
+      "visible_rows": 2675000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 239452,
+      "clickhouse_disk_free_MiB": 915717
+    },
+    {
+      "seconds": 313.891,
+      "acknowledged_before_query": 2770000,
+      "visible_rows": 2775000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 239228,
+      "clickhouse_disk_free_MiB": 915635
+    },
+    {
+      "seconds": 325.938,
+      "acknowledged_before_query": 2870000,
+      "visible_rows": 2870000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 239227,
+      "clickhouse_disk_free_MiB": 915593
+    },
+    {
+      "seconds": 338.063,
+      "acknowledged_before_query": 2975000,
+      "visible_rows": 2975000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 239227,
+      "clickhouse_disk_free_MiB": 915556
+    },
+    {
+      "seconds": 350.156,
+      "acknowledged_before_query": 3080000,
+      "visible_rows": 3080000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 239227,
+      "clickhouse_disk_free_MiB": 915511
+    },
+    {
+      "seconds": 362.235,
+      "acknowledged_before_query": 3185000,
+      "visible_rows": 3185000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 239227,
+      "clickhouse_disk_free_MiB": 915456
+    },
+    {
+      "seconds": 374.328,
+      "acknowledged_before_query": 3290000,
+      "visible_rows": 3290000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 239003,
+      "clickhouse_disk_free_MiB": 915414
+    },
+    {
+      "seconds": 386.453,
+      "acknowledged_before_query": 3400000,
+      "visible_rows": 3400000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 239003,
+      "clickhouse_disk_free_MiB": 915368
+    },
+    {
+      "seconds": 398.547,
+      "acknowledged_before_query": 3510000,
+      "visible_rows": 3510000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 239003,
+      "clickhouse_disk_free_MiB": 915308
+    },
+    {
+      "seconds": 410.688,
+      "acknowledged_before_query": 3620000,
+      "visible_rows": 3625000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 238779,
+      "clickhouse_disk_free_MiB": 915261
+    },
+    {
+      "seconds": 422.797,
+      "acknowledged_before_query": 3740000,
+      "visible_rows": 3740000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 238779,
+      "clickhouse_disk_free_MiB": 915201
+    },
+    {
+      "seconds": 434.875,
+      "acknowledged_before_query": 3850000,
+      "visible_rows": 3850000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 238779,
+      "clickhouse_disk_free_MiB": 915531
+    },
+    {
+      "seconds": 446.969,
+      "acknowledged_before_query": 3965000,
+      "visible_rows": 3965000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 238779,
+      "clickhouse_disk_free_MiB": 915956
+    },
+    {
+      "seconds": 459.141,
+      "acknowledged_before_query": 4070000,
+      "visible_rows": 4075000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 238779,
+      "clickhouse_disk_free_MiB": 915870
+    },
+    {
+      "seconds": 471.203,
+      "acknowledged_before_query": 4180000,
+      "visible_rows": 4185000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 238555,
+      "clickhouse_disk_free_MiB": 915827
+    },
+    {
+      "seconds": 483.297,
+      "acknowledged_before_query": 4295000,
+      "visible_rows": 4295000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 238555,
+      "clickhouse_disk_free_MiB": 915784
+    },
+    {
+      "seconds": 495.375,
+      "acknowledged_before_query": 4400000,
+      "visible_rows": 4400000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 238555,
+      "clickhouse_disk_free_MiB": 915748
+    },
+    {
+      "seconds": 507.469,
+      "acknowledged_before_query": 4505000,
+      "visible_rows": 4505000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 238331,
+      "clickhouse_disk_free_MiB": 915710
+    },
+    {
+      "seconds": 519.594,
+      "acknowledged_before_query": 4615000,
+      "visible_rows": 4615000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 238331,
+      "clickhouse_disk_free_MiB": 915612
+    },
+    {
+      "seconds": 531.703,
+      "acknowledged_before_query": 4720000,
+      "visible_rows": 4720000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 238301,
+      "clickhouse_disk_free_MiB": 915585
+    },
+    {
+      "seconds": 543.781,
+      "acknowledged_before_query": 4830000,
+      "visible_rows": 4835000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 238077,
+      "clickhouse_disk_free_MiB": 915566
+    },
+    {
+      "seconds": 555.828,
+      "acknowledged_before_query": 4940000,
+      "visible_rows": 4940000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 238077,
+      "clickhouse_disk_free_MiB": 915547
+    },
+    {
+      "seconds": 567.891,
+      "acknowledged_before_query": 5050000,
+      "visible_rows": 5055000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 238077,
+      "clickhouse_disk_free_MiB": 915526
+    },
+    {
+      "seconds": 579.922,
+      "acknowledged_before_query": 5165000,
+      "visible_rows": 5165000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 238077,
+      "clickhouse_disk_free_MiB": 915498
+    },
+    {
+      "seconds": 592.094,
+      "acknowledged_before_query": 5275000,
+      "visible_rows": 5280000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 238077,
+      "clickhouse_disk_free_MiB": 915475
+    },
+    {
+      "seconds": 604.203,
+      "acknowledged_before_query": 5390000,
+      "visible_rows": 5390000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 237853,
+      "clickhouse_disk_free_MiB": 915440
+    },
+    {
+      "seconds": 616.297,
+      "acknowledged_before_query": 5505000,
+      "visible_rows": 5505000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 237821,
+      "clickhouse_disk_free_MiB": 915423
+    },
+    {
+      "seconds": 628.406,
+      "acknowledged_before_query": 5615000,
+      "visible_rows": 5620000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 237757,
+      "clickhouse_disk_free_MiB": 915209
+    },
+    {
+      "seconds": 640.469,
+      "acknowledged_before_query": 5730000,
+      "visible_rows": 5730000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 237693,
+      "clickhouse_disk_free_MiB": 915247
+    },
+    {
+      "seconds": 652.61,
+      "acknowledged_before_query": 5845000,
+      "visible_rows": 5850000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 237437,
+      "clickhouse_disk_free_MiB": 915220
+    },
+    {
+      "seconds": 664.719,
+      "acknowledged_before_query": 5960000,
+      "visible_rows": 5960000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 237373,
+      "clickhouse_disk_free_MiB": 915161
+    },
+    {
+      "seconds": 676.797,
+      "acknowledged_before_query": 6075000,
+      "visible_rows": 6075000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 237373,
+      "clickhouse_disk_free_MiB": 915139
+    },
+    {
+      "seconds": 688.906,
+      "acknowledged_before_query": 6190000,
+      "visible_rows": 6190000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 237341,
+      "clickhouse_disk_free_MiB": 915108
+    },
+    {
+      "seconds": 700.938,
+      "acknowledged_before_query": 6310000,
+      "visible_rows": 6310000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 237341,
+      "clickhouse_disk_free_MiB": 915068
+    },
+    {
+      "seconds": 713.063,
+      "acknowledged_before_query": 6425000,
+      "visible_rows": 6425000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 237309,
+      "clickhouse_disk_free_MiB": 915025
+    },
+    {
+      "seconds": 725.141,
+      "acknowledged_before_query": 6540000,
+      "visible_rows": 6540000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 237245,
+      "clickhouse_disk_free_MiB": 915005
+    },
+    {
+      "seconds": 737.235,
+      "acknowledged_before_query": 6660000,
+      "visible_rows": 6660000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 237213,
+      "clickhouse_disk_free_MiB": 914968
+    },
+    {
+      "seconds": 749.313,
+      "acknowledged_before_query": 6780000,
+      "visible_rows": 6780000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 237213,
+      "clickhouse_disk_free_MiB": 914937
+    },
+    {
+      "seconds": 761.391,
+      "acknowledged_before_query": 6900000,
+      "visible_rows": 6900000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 237181,
+      "clickhouse_disk_free_MiB": 914866
+    },
+    {
+      "seconds": 773.485,
+      "acknowledged_before_query": 7015000,
+      "visible_rows": 7020000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 237149,
+      "clickhouse_disk_free_MiB": 914845
+    },
+    {
+      "seconds": 785.578,
+      "acknowledged_before_query": 7135000,
+      "visible_rows": 7135000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 236861,
+      "clickhouse_disk_free_MiB": 914804
+    },
+    {
+      "seconds": 797.672,
+      "acknowledged_before_query": 7250000,
+      "visible_rows": 7250000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 236861,
+      "clickhouse_disk_free_MiB": 914798
+    },
+    {
+      "seconds": 809.75,
+      "acknowledged_before_query": 7365000,
+      "visible_rows": 7365000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 236829,
+      "clickhouse_disk_free_MiB": 914769
+    },
+    {
+      "seconds": 821.922,
+      "acknowledged_before_query": 7485000,
+      "visible_rows": 7485000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 236829,
+      "clickhouse_disk_free_MiB": 914729
+    },
+    {
+      "seconds": 834.031,
+      "acknowledged_before_query": 7595000,
+      "visible_rows": 7600000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 236765,
+      "clickhouse_disk_free_MiB": 914694
+    },
+    {
+      "seconds": 846.125,
+      "acknowledged_before_query": 7710000,
+      "visible_rows": 7715000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 236765,
+      "clickhouse_disk_free_MiB": 914669
+    },
+    {
+      "seconds": 858.203,
+      "acknowledged_before_query": 7825000,
+      "visible_rows": 7825000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 236733,
+      "clickhouse_disk_free_MiB": 914639
+    },
+    {
+      "seconds": 870.391,
+      "acknowledged_before_query": 7940000,
+      "visible_rows": 7940000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 236701,
+      "clickhouse_disk_free_MiB": 914595
+    },
+    {
+      "seconds": 882.547,
+      "acknowledged_before_query": 8060000,
+      "visible_rows": 8060000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 236668,
+      "clickhouse_disk_free_MiB": 914581
+    },
+    {
+      "seconds": 894.656,
+      "acknowledged_before_query": 8175000,
+      "visible_rows": 8175000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 236636,
+      "clickhouse_disk_free_MiB": 914487
+    },
+    {
+      "seconds": 906.828,
+      "acknowledged_before_query": 8290000,
+      "visible_rows": 8290000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 236572,
+      "clickhouse_disk_free_MiB": 914469
+    },
+    {
+      "seconds": 918.906,
+      "acknowledged_before_query": 8400000,
+      "visible_rows": 8400000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 236572,
+      "clickhouse_disk_free_MiB": 914453
+    },
+    {
+      "seconds": 931.047,
+      "acknowledged_before_query": 8505000,
+      "visible_rows": 8505000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 236284,
+      "clickhouse_disk_free_MiB": 914429
+    },
+    {
+      "seconds": 943.172,
+      "acknowledged_before_query": 8595000,
+      "visible_rows": 8600000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 236252,
+      "clickhouse_disk_free_MiB": 914437
+    },
+    {
+      "seconds": 955.235,
+      "acknowledged_before_query": 8685000,
+      "visible_rows": 8685000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 236252,
+      "clickhouse_disk_free_MiB": 914415
+    },
+    {
+      "seconds": 967.36,
+      "acknowledged_before_query": 8780000,
+      "visible_rows": 8780000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 236220,
+      "clickhouse_disk_free_MiB": 914395
+    },
+    {
+      "seconds": 979.469,
+      "acknowledged_before_query": 8870000,
+      "visible_rows": 8870000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 236220,
+      "clickhouse_disk_free_MiB": 914373
+    },
+    {
+      "seconds": 991.938,
+      "acknowledged_before_query": 8965000,
+      "visible_rows": 8970000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 236188,
+      "clickhouse_disk_free_MiB": 914340
+    },
+    {
+      "seconds": 1004.031,
+      "acknowledged_before_query": 9070000,
+      "visible_rows": 9070000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 236188,
+      "clickhouse_disk_free_MiB": 914389
+    },
+    {
+      "seconds": 1016.25,
+      "acknowledged_before_query": 9165000,
+      "visible_rows": 9165000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 236124,
+      "clickhouse_disk_free_MiB": 914290
+    },
+    {
+      "seconds": 1028.344,
+      "acknowledged_before_query": 9260000,
+      "visible_rows": 9260000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 236124,
+      "clickhouse_disk_free_MiB": 914276
+    },
+    {
+      "seconds": 1040.469,
+      "acknowledged_before_query": 9350000,
+      "visible_rows": 9350000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 236091,
+      "clickhouse_disk_free_MiB": 914262
+    },
+    {
+      "seconds": 1052.578,
+      "acknowledged_before_query": 9440000,
+      "visible_rows": 9445000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 236059,
+      "clickhouse_disk_free_MiB": 914226
+    },
+    {
+      "seconds": 1064.672,
+      "acknowledged_before_query": 9535000,
+      "visible_rows": 9535000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 236059,
+      "clickhouse_disk_free_MiB": 914204
+    },
+    {
+      "seconds": 1076.781,
+      "acknowledged_before_query": 9630000,
+      "visible_rows": 9630000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 236027,
+      "clickhouse_disk_free_MiB": 914193
+    },
+    {
+      "seconds": 1088.891,
+      "acknowledged_before_query": 9720000,
+      "visible_rows": 9720000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 235995,
+      "clickhouse_disk_free_MiB": 914173
+    },
+    {
+      "seconds": 1100.969,
+      "acknowledged_before_query": 9810000,
+      "visible_rows": 9815000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 235963,
+      "clickhouse_disk_free_MiB": 914139
+    },
+    {
+      "seconds": 1113.047,
+      "acknowledged_before_query": 9915000,
+      "visible_rows": 9915000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 235963,
+      "clickhouse_disk_free_MiB": 914246
+    },
+    {
+      "seconds": 1125.203,
+      "acknowledged_before_query": 10010000,
+      "visible_rows": 10015000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 235707,
+      "clickhouse_disk_free_MiB": 914231
+    },
+    {
+      "seconds": 1137.313,
+      "acknowledged_before_query": 10110000,
+      "visible_rows": 10110000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 235675,
+      "clickhouse_disk_free_MiB": 914205
+    },
+    {
+      "seconds": 1149.422,
+      "acknowledged_before_query": 10205000,
+      "visible_rows": 10205000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 235675,
+      "clickhouse_disk_free_MiB": 914196
+    },
+    {
+      "seconds": 1161.531,
+      "acknowledged_before_query": 10305000,
+      "visible_rows": 10305000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 235643,
+      "clickhouse_disk_free_MiB": 914181
+    },
+    {
+      "seconds": 1173.61,
+      "acknowledged_before_query": 10400000,
+      "visible_rows": 10405000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 235643,
+      "clickhouse_disk_free_MiB": 914144
+    },
+    {
+      "seconds": 1185.672,
+      "acknowledged_before_query": 10490000,
+      "visible_rows": 10490000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 235611,
+      "clickhouse_disk_free_MiB": 914125
+    },
+    {
+      "seconds": 1197.797,
+      "acknowledged_before_query": 10585000,
+      "visible_rows": 10585000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 235579,
+      "clickhouse_disk_free_MiB": 914117
+    },
+    {
+      "seconds": 1209.891,
+      "acknowledged_before_query": 10680000,
+      "visible_rows": 10680000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 235547,
+      "clickhouse_disk_free_MiB": 914098
+    },
+    {
+      "seconds": 1221.985,
+      "acknowledged_before_query": 10775000,
+      "visible_rows": 10775000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 235547,
+      "clickhouse_disk_free_MiB": 914089
+    },
+    {
+      "seconds": 1234.094,
+      "acknowledged_before_query": 10875000,
+      "visible_rows": 10875000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 235515,
+      "clickhouse_disk_free_MiB": 914059
+    },
+    {
+      "seconds": 1246.188,
+      "acknowledged_before_query": 10970000,
+      "visible_rows": 10970000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 235482,
+      "clickhouse_disk_free_MiB": 914076
+    },
+    {
+      "seconds": 1258.25,
+      "acknowledged_before_query": 11070000,
+      "visible_rows": 11070000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 235482,
+      "clickhouse_disk_free_MiB": 914068
+    },
+    {
+      "seconds": 1270.422,
+      "acknowledged_before_query": 11170000,
+      "visible_rows": 11170000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 235450,
+      "clickhouse_disk_free_MiB": 914067
+    },
+    {
+      "seconds": 1282.531,
+      "acknowledged_before_query": 11270000,
+      "visible_rows": 11270000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 235418,
+      "clickhouse_disk_free_MiB": 914046
+    },
+    {
+      "seconds": 1294.594,
+      "acknowledged_before_query": 11370000,
+      "visible_rows": 11370000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 235418,
+      "clickhouse_disk_free_MiB": 914030
+    },
+    {
+      "seconds": 1306.641,
+      "acknowledged_before_query": 11470000,
+      "visible_rows": 11470000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 235386,
+      "clickhouse_disk_free_MiB": 913977
+    },
+    {
+      "seconds": 1318.75,
+      "acknowledged_before_query": 11565000,
+      "visible_rows": 11570000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 235354,
+      "clickhouse_disk_free_MiB": 913975
+    },
+    {
+      "seconds": 1330.844,
+      "acknowledged_before_query": 11665000,
+      "visible_rows": 11665000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 235354,
+      "clickhouse_disk_free_MiB": 913946
+    },
+    {
+      "seconds": 1342.953,
+      "acknowledged_before_query": 11755000,
+      "visible_rows": 11755000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 235322,
+      "clickhouse_disk_free_MiB": 913943
+    },
+    {
+      "seconds": 1355.031,
+      "acknowledged_before_query": 11850000,
+      "visible_rows": 11850000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 235290,
+      "clickhouse_disk_free_MiB": 913939
+    },
+    {
+      "seconds": 1367.125,
+      "acknowledged_before_query": 11945000,
+      "visible_rows": 11945000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 235258,
+      "clickhouse_disk_free_MiB": 913912
+    },
+    {
+      "seconds": 1379.203,
+      "acknowledged_before_query": 12045000,
+      "visible_rows": 12045000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 235226,
+      "clickhouse_disk_free_MiB": 913958
+    },
+    {
+      "seconds": 1391.313,
+      "acknowledged_before_query": 12140000,
+      "visible_rows": 12140000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 234970,
+      "clickhouse_disk_free_MiB": 913950
+    },
+    {
+      "seconds": 1403.406,
+      "acknowledged_before_query": 12225000,
+      "visible_rows": 12225000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 234970,
+      "clickhouse_disk_free_MiB": 913938
+    },
+    {
+      "seconds": 1415.625,
+      "acknowledged_before_query": 12265000,
+      "visible_rows": 12265000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 234842,
+      "clickhouse_disk_free_MiB": 913945
+    },
+    {
+      "seconds": 1427.75,
+      "acknowledged_before_query": 12330000,
+      "visible_rows": 12330000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 234842,
+      "clickhouse_disk_free_MiB": 913957
+    },
+    {
+      "seconds": 1439.844,
+      "acknowledged_before_query": 12395000,
+      "visible_rows": 12395000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 234840,
+      "clickhouse_disk_free_MiB": 913943
+    },
+    {
+      "seconds": 1452.11,
+      "acknowledged_before_query": 12435000,
+      "visible_rows": 12435000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 234777,
+      "clickhouse_disk_free_MiB": 913953
+    },
+    {
+      "seconds": 1464.36,
+      "acknowledged_before_query": 12450000,
+      "visible_rows": 12450000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 234745,
+      "clickhouse_disk_free_MiB": 913967
+    },
+    {
+      "seconds": 1476.5,
+      "acknowledged_before_query": 12515000,
+      "visible_rows": 12515000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 234744,
+      "clickhouse_disk_free_MiB": 913908
+    },
+    {
+      "seconds": 1488.813,
+      "acknowledged_before_query": 12540000,
+      "visible_rows": 12540000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 234488,
+      "clickhouse_disk_free_MiB": 913752
+    },
+    {
+      "seconds": 1501.125,
+      "acknowledged_before_query": 12545000,
+      "visible_rows": 12545000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 234424,
+      "clickhouse_disk_free_MiB": 913835
+    },
+    {
+      "seconds": 1513.219,
+      "acknowledged_before_query": 12565000,
+      "visible_rows": 12565000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 234328,
+      "clickhouse_disk_free_MiB": 913848
+    },
+    {
+      "seconds": 1525.391,
+      "acknowledged_before_query": 12635000,
+      "visible_rows": 12640000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 234328,
+      "clickhouse_disk_free_MiB": 913830
+    },
+    {
+      "seconds": 1537.485,
+      "acknowledged_before_query": 12700000,
+      "visible_rows": 12700000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 234039,
+      "clickhouse_disk_free_MiB": 913843
+    },
+    {
+      "seconds": 1549.625,
+      "acknowledged_before_query": 12755000,
+      "visible_rows": 12755000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 234040,
+      "clickhouse_disk_free_MiB": 913835
+    },
+    {
+      "seconds": 1561.75,
+      "acknowledged_before_query": 12820000,
+      "visible_rows": 12820000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 234040,
+      "clickhouse_disk_free_MiB": 913835
+    },
+    {
+      "seconds": 1573.844,
+      "acknowledged_before_query": 12890000,
+      "visible_rows": 12890000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 234007,
+      "clickhouse_disk_free_MiB": 913848
+    },
+    {
+      "seconds": 1586.016,
+      "acknowledged_before_query": 12930000,
+      "visible_rows": 12935000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 233943,
+      "clickhouse_disk_free_MiB": 913846
+    },
+    {
+      "seconds": 1598.188,
+      "acknowledged_before_query": 13005000,
+      "visible_rows": 13005000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 233910,
+      "clickhouse_disk_free_MiB": 913882
+    },
+    {
+      "seconds": 1610.406,
+      "acknowledged_before_query": 13065000,
+      "visible_rows": 13070000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 233910,
+      "clickhouse_disk_free_MiB": 913893
+    },
+    {
+      "seconds": 1622.672,
+      "acknowledged_before_query": 13130000,
+      "visible_rows": 13130000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 233896,
+      "clickhouse_disk_free_MiB": 913884
+    },
+    {
+      "seconds": 1635.0,
+      "acknowledged_before_query": 13200000,
+      "visible_rows": 13200000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 233896,
+      "clickhouse_disk_free_MiB": 913866
+    },
+    {
+      "seconds": 1647.11,
+      "acknowledged_before_query": 13260000,
+      "visible_rows": 13260000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 233864,
+      "clickhouse_disk_free_MiB": 913883
+    },
+    {
+      "seconds": 1659.453,
+      "acknowledged_before_query": 13305000,
+      "visible_rows": 13305000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 233864,
+      "clickhouse_disk_free_MiB": 913874
+    },
+    {
+      "seconds": 1671.563,
+      "acknowledged_before_query": 13345000,
+      "visible_rows": 13345000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 233864,
+      "clickhouse_disk_free_MiB": 913895
+    },
+    {
+      "seconds": 1683.719,
+      "acknowledged_before_query": 13410000,
+      "visible_rows": 13410000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 233864,
+      "clickhouse_disk_free_MiB": 913890
+    },
+    {
+      "seconds": 1695.844,
+      "acknowledged_before_query": 13470000,
+      "visible_rows": 13470000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 233832,
+      "clickhouse_disk_free_MiB": 913875
+    },
+    {
+      "seconds": 1708.0,
+      "acknowledged_before_query": 13520000,
+      "visible_rows": 13520000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 233768,
+      "clickhouse_disk_free_MiB": 913890
+    },
+    {
+      "seconds": 1720.094,
+      "acknowledged_before_query": 13595000,
+      "visible_rows": 13595000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 233736,
+      "clickhouse_disk_free_MiB": 913878
+    },
+    {
+      "seconds": 1732.235,
+      "acknowledged_before_query": 13645000,
+      "visible_rows": 13645000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 233736,
+      "clickhouse_disk_free_MiB": 913876
+    },
+    {
+      "seconds": 1744.422,
+      "acknowledged_before_query": 13725000,
+      "visible_rows": 13725000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 233739,
+      "clickhouse_disk_free_MiB": 913867
+    },
+    {
+      "seconds": 1756.61,
+      "acknowledged_before_query": 13740000,
+      "visible_rows": 13740000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 233739,
+      "clickhouse_disk_free_MiB": 913885
+    },
+    {
+      "seconds": 1768.766,
+      "acknowledged_before_query": 13780000,
+      "visible_rows": 13780000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 233674,
+      "clickhouse_disk_free_MiB": 913890
+    },
+    {
+      "seconds": 1780.985,
+      "acknowledged_before_query": 13835000,
+      "visible_rows": 13835000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 233642,
+      "clickhouse_disk_free_MiB": 913765
+    },
+    {
+      "seconds": 1793.063,
+      "acknowledged_before_query": 13875000,
+      "visible_rows": 13875000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 233566,
+      "clickhouse_disk_free_MiB": 913815
+    },
+    {
+      "seconds": 1805.219,
+      "acknowledged_before_query": 13935000,
+      "visible_rows": 13935000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 233569,
+      "clickhouse_disk_free_MiB": 913808
+    },
+    {
+      "seconds": 1817.328,
+      "acknowledged_before_query": 13990000,
+      "visible_rows": 13995000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 233569,
+      "clickhouse_disk_free_MiB": 913813
+    },
+    {
+      "seconds": 1829.578,
+      "acknowledged_before_query": 14045000,
+      "visible_rows": 14045000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 233537,
+      "clickhouse_disk_free_MiB": 913806
+    },
+    {
+      "seconds": 1841.688,
+      "acknowledged_before_query": 14125000,
+      "visible_rows": 14125000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 233537,
+      "clickhouse_disk_free_MiB": 913797
+    },
+    {
+      "seconds": 1853.797,
+      "acknowledged_before_query": 14175000,
+      "visible_rows": 14175000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 233281,
+      "clickhouse_disk_free_MiB": 913804
+    },
+    {
+      "seconds": 1866.563,
+      "acknowledged_before_query": 14250000,
+      "visible_rows": 14250000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 233249,
+      "clickhouse_disk_free_MiB": 913769
+    },
+    {
+      "seconds": 1878.672,
+      "acknowledged_before_query": 14305000,
+      "visible_rows": 14305000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 233249,
+      "clickhouse_disk_free_MiB": 913760
+    },
+    {
+      "seconds": 1891.047,
+      "acknowledged_before_query": 14370000,
+      "visible_rows": 14370000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 233217,
+      "clickhouse_disk_free_MiB": 913745
+    },
+    {
+      "seconds": 1903.188,
+      "acknowledged_before_query": 14435000,
+      "visible_rows": 14435000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 233216,
+      "clickhouse_disk_free_MiB": 913737
+    },
+    {
+      "seconds": 1915.453,
+      "acknowledged_before_query": 14485000,
+      "visible_rows": 14485000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 233216,
+      "clickhouse_disk_free_MiB": 913723
+    },
+    {
+      "seconds": 1927.563,
+      "acknowledged_before_query": 14560000,
+      "visible_rows": 14560000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 233184,
+      "clickhouse_disk_free_MiB": 913714
+    },
+    {
+      "seconds": 1939.672,
+      "acknowledged_before_query": 14600000,
+      "visible_rows": 14600000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 233183,
+      "clickhouse_disk_free_MiB": 913687
+    },
+    {
+      "seconds": 1951.766,
+      "acknowledged_before_query": 14675000,
+      "visible_rows": 14675000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 233183,
+      "clickhouse_disk_free_MiB": 913668
+    },
+    {
+      "seconds": 1963.891,
+      "acknowledged_before_query": 14715000,
+      "visible_rows": 14715000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 233151,
+      "clickhouse_disk_free_MiB": 913895
+    },
+    {
+      "seconds": 1976.219,
+      "acknowledged_before_query": 14790000,
+      "visible_rows": 14790000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 233151,
+      "clickhouse_disk_free_MiB": 913864
+    },
+    {
+      "seconds": 1988.313,
+      "acknowledged_before_query": 14845000,
+      "visible_rows": 14845000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 233151,
+      "clickhouse_disk_free_MiB": 913844
+    },
+    {
+      "seconds": 2000.485,
+      "acknowledged_before_query": 14910000,
+      "visible_rows": 14915000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 233119,
+      "clickhouse_disk_free_MiB": 913847
+    },
+    {
+      "seconds": 2012.735,
+      "acknowledged_before_query": 14975000,
+      "visible_rows": 14980000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 233119,
+      "clickhouse_disk_free_MiB": 913832
+    },
+    {
+      "seconds": 2024.922,
+      "acknowledged_before_query": 15030000,
+      "visible_rows": 15030000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 233118,
+      "clickhouse_disk_free_MiB": 913817
+    },
+    {
+      "seconds": 2037.016,
+      "acknowledged_before_query": 15100000,
+      "visible_rows": 15105000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 233118,
+      "clickhouse_disk_free_MiB": 913791
+    },
+    {
+      "seconds": 2049.235,
+      "acknowledged_before_query": 15150000,
+      "visible_rows": 15150000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 233086,
+      "clickhouse_disk_free_MiB": 913760
+    },
+    {
+      "seconds": 2061.422,
+      "acknowledged_before_query": 15225000,
+      "visible_rows": 15225000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 233086,
+      "clickhouse_disk_free_MiB": 913742
+    },
+    {
+      "seconds": 2073.563,
+      "acknowledged_before_query": 15275000,
+      "visible_rows": 15275000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 233054,
+      "clickhouse_disk_free_MiB": 913751
+    },
+    {
+      "seconds": 2085.781,
+      "acknowledged_before_query": 15350000,
+      "visible_rows": 15350000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 233054,
+      "clickhouse_disk_free_MiB": 913729
+    },
+    {
+      "seconds": 2097.938,
+      "acknowledged_before_query": 15385000,
+      "visible_rows": 15390000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 233022,
+      "clickhouse_disk_free_MiB": 913739
+    },
+    {
+      "seconds": 2110.094,
+      "acknowledged_before_query": 15450000,
+      "visible_rows": 15455000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 233022,
+      "clickhouse_disk_free_MiB": 913715
+    },
+    {
+      "seconds": 2122.266,
+      "acknowledged_before_query": 15485000,
+      "visible_rows": 15485000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 233022,
+      "clickhouse_disk_free_MiB": 913704
+    },
+    {
+      "seconds": 2134.36,
+      "acknowledged_before_query": 15560000,
+      "visible_rows": 15560000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232990,
+      "clickhouse_disk_free_MiB": 913629
+    },
+    {
+      "seconds": 2146.547,
+      "acknowledged_before_query": 15600000,
+      "visible_rows": 15600000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232990,
+      "clickhouse_disk_free_MiB": 913623
+    },
+    {
+      "seconds": 2158.688,
+      "acknowledged_before_query": 15645000,
+      "visible_rows": 15645000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232989,
+      "clickhouse_disk_free_MiB": 913618
+    },
+    {
+      "seconds": 2170.813,
+      "acknowledged_before_query": 15715000,
+      "visible_rows": 15715000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232989,
+      "clickhouse_disk_free_MiB": 913594
+    },
+    {
+      "seconds": 2182.953,
+      "acknowledged_before_query": 15765000,
+      "visible_rows": 15770000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232957,
+      "clickhouse_disk_free_MiB": 913599
+    },
+    {
+      "seconds": 2195.125,
+      "acknowledged_before_query": 15840000,
+      "visible_rows": 15840000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232957,
+      "clickhouse_disk_free_MiB": 913578
+    },
+    {
+      "seconds": 2207.406,
+      "acknowledged_before_query": 15885000,
+      "visible_rows": 15885000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232957,
+      "clickhouse_disk_free_MiB": 913577
+    },
+    {
+      "seconds": 2219.688,
+      "acknowledged_before_query": 15945000,
+      "visible_rows": 15950000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232967,
+      "clickhouse_disk_free_MiB": 913559
+    },
+    {
+      "seconds": 2231.86,
+      "acknowledged_before_query": 16015000,
+      "visible_rows": 16015000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232967,
+      "clickhouse_disk_free_MiB": 913527
+    },
+    {
+      "seconds": 2244.031,
+      "acknowledged_before_query": 16065000,
+      "visible_rows": 16065000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232934,
+      "clickhouse_disk_free_MiB": 913508
+    },
+    {
+      "seconds": 2256.141,
+      "acknowledged_before_query": 16140000,
+      "visible_rows": 16140000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232934,
+      "clickhouse_disk_free_MiB": 913608
+    },
+    {
+      "seconds": 2268.297,
+      "acknowledged_before_query": 16190000,
+      "visible_rows": 16195000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232902,
+      "clickhouse_disk_free_MiB": 913589
+    },
+    {
+      "seconds": 2280.438,
+      "acknowledged_before_query": 16265000,
+      "visible_rows": 16265000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232902,
+      "clickhouse_disk_free_MiB": 913573
+    },
+    {
+      "seconds": 2292.641,
+      "acknowledged_before_query": 16305000,
+      "visible_rows": 16305000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232902,
+      "clickhouse_disk_free_MiB": 913539
+    },
+    {
+      "seconds": 2305.078,
+      "acknowledged_before_query": 16380000,
+      "visible_rows": 16380000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232870,
+      "clickhouse_disk_free_MiB": 913523
+    },
+    {
+      "seconds": 2317.594,
+      "acknowledged_before_query": 16405000,
+      "visible_rows": 16405000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232869,
+      "clickhouse_disk_free_MiB": 913525
+    },
+    {
+      "seconds": 2329.75,
+      "acknowledged_before_query": 16455000,
+      "visible_rows": 16455000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232837,
+      "clickhouse_disk_free_MiB": 913492
+    },
+    {
+      "seconds": 2341.875,
+      "acknowledged_before_query": 16490000,
+      "visible_rows": 16490000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232805,
+      "clickhouse_disk_free_MiB": 913490
+    },
+    {
+      "seconds": 2354.0,
+      "acknowledged_before_query": 16540000,
+      "visible_rows": 16540000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232805,
+      "clickhouse_disk_free_MiB": 913500
+    },
+    {
+      "seconds": 2368.11,
+      "acknowledged_before_query": 16610000,
+      "visible_rows": 16615000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232805,
+      "clickhouse_disk_free_MiB": 913475
+    },
+    {
+      "seconds": 2380.563,
+      "acknowledged_before_query": 16640000,
+      "visible_rows": 16640000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232772,
+      "clickhouse_disk_free_MiB": 913477
+    },
+    {
+      "seconds": 2392.797,
+      "acknowledged_before_query": 16665000,
+      "visible_rows": 16665000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232773,
+      "clickhouse_disk_free_MiB": 913473
+    },
+    {
+      "seconds": 2404.938,
+      "acknowledged_before_query": 16725000,
+      "visible_rows": 16725000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232773,
+      "clickhouse_disk_free_MiB": 913447
+    },
+    {
+      "seconds": 2417.047,
+      "acknowledged_before_query": 16775000,
+      "visible_rows": 16775000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232773,
+      "clickhouse_disk_free_MiB": 913451
+    },
+    {
+      "seconds": 2429.172,
+      "acknowledged_before_query": 16845000,
+      "visible_rows": 16845000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232772,
+      "clickhouse_disk_free_MiB": 913422
+    },
+    {
+      "seconds": 2441.625,
+      "acknowledged_before_query": 16865000,
+      "visible_rows": 16865000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232740,
+      "clickhouse_disk_free_MiB": 913412
+    },
+    {
+      "seconds": 2454.297,
+      "acknowledged_before_query": 16875000,
+      "visible_rows": 16875000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232740,
+      "clickhouse_disk_free_MiB": 913426
+    },
+    {
+      "seconds": 2468.547,
+      "acknowledged_before_query": 16885000,
+      "visible_rows": 16885000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232758,
+      "clickhouse_disk_free_MiB": 913430
+    },
+    {
+      "seconds": 2480.969,
+      "acknowledged_before_query": 16890000,
+      "visible_rows": 16890000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232766,
+      "clickhouse_disk_free_MiB": 913431
+    },
+    {
+      "seconds": 2493.625,
+      "acknowledged_before_query": 16895000,
+      "visible_rows": 16895000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232754,
+      "clickhouse_disk_free_MiB": 913444
+    },
+    {
+      "seconds": 2508.422,
+      "acknowledged_before_query": 16895000,
+      "visible_rows": 16900000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232754,
+      "clickhouse_disk_free_MiB": 913440
+    },
+    {
+      "seconds": 2520.531,
+      "acknowledged_before_query": 16900000,
+      "visible_rows": 16900000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232734,
+      "clickhouse_disk_free_MiB": 913459
+    },
+    {
+      "seconds": 2532.656,
+      "acknowledged_before_query": 16905000,
+      "visible_rows": 16905000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232727,
+      "clickhouse_disk_free_MiB": 913486
+    },
+    {
+      "seconds": 2544.75,
+      "acknowledged_before_query": 16910000,
+      "visible_rows": 16910000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232727,
+      "clickhouse_disk_free_MiB": 913492
+    },
+    {
+      "seconds": 2556.906,
+      "acknowledged_before_query": 16915000,
+      "visible_rows": 16915000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232726,
+      "clickhouse_disk_free_MiB": 913483
+    },
+    {
+      "seconds": 2569.0,
+      "acknowledged_before_query": 16920000,
+      "visible_rows": 16920000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232726,
+      "clickhouse_disk_free_MiB": 913496
+    },
+    {
+      "seconds": 2581.11,
+      "acknowledged_before_query": 16925000,
+      "visible_rows": 16925000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232726,
+      "clickhouse_disk_free_MiB": 913497
+    },
+    {
+      "seconds": 2593.188,
+      "acknowledged_before_query": 16930000,
+      "visible_rows": 16930000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232726,
+      "clickhouse_disk_free_MiB": 913510
+    },
+    {
+      "seconds": 2605.328,
+      "acknowledged_before_query": 16930000,
+      "visible_rows": 16930000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232728,
+      "clickhouse_disk_free_MiB": 913515
+    },
+    {
+      "seconds": 2617.422,
+      "acknowledged_before_query": 16935000,
+      "visible_rows": 16935000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232696,
+      "clickhouse_disk_free_MiB": 913587
+    },
+    {
+      "seconds": 2629.516,
+      "acknowledged_before_query": 16940000,
+      "visible_rows": 16940000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232696,
+      "clickhouse_disk_free_MiB": 913586
+    },
+    {
+      "seconds": 2641.641,
+      "acknowledged_before_query": 16945000,
+      "visible_rows": 16945000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232682,
+      "clickhouse_disk_free_MiB": 913586
+    },
+    {
+      "seconds": 2653.75,
+      "acknowledged_before_query": 16950000,
+      "visible_rows": 16950000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232681,
+      "clickhouse_disk_free_MiB": 913594
+    },
+    {
+      "seconds": 2665.906,
+      "acknowledged_before_query": 16955000,
+      "visible_rows": 16955000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232681,
+      "clickhouse_disk_free_MiB": 913602
+    },
+    {
+      "seconds": 2678.031,
+      "acknowledged_before_query": 16960000,
+      "visible_rows": 16960000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232681,
+      "clickhouse_disk_free_MiB": 913597
+    },
+    {
+      "seconds": 2690.141,
+      "acknowledged_before_query": 16965000,
+      "visible_rows": 16965000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232681,
+      "clickhouse_disk_free_MiB": 913612
+    },
+    {
+      "seconds": 2702.235,
+      "acknowledged_before_query": 16970000,
+      "visible_rows": 16970000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232681,
+      "clickhouse_disk_free_MiB": 913609
+    },
+    {
+      "seconds": 2714.313,
+      "acknowledged_before_query": 16975000,
+      "visible_rows": 16975000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232681,
+      "clickhouse_disk_free_MiB": 913626
+    },
+    {
+      "seconds": 2726.422,
+      "acknowledged_before_query": 16980000,
+      "visible_rows": 16980000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232681,
+      "clickhouse_disk_free_MiB": 913640
+    },
+    {
+      "seconds": 2738.531,
+      "acknowledged_before_query": 16985000,
+      "visible_rows": 16985000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232681,
+      "clickhouse_disk_free_MiB": 913645
+    },
+    {
+      "seconds": 2750.641,
+      "acknowledged_before_query": 16990000,
+      "visible_rows": 16990000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232681,
+      "clickhouse_disk_free_MiB": 913645
+    },
+    {
+      "seconds": 2762.766,
+      "acknowledged_before_query": 17000000,
+      "visible_rows": 17000000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232681,
+      "clickhouse_disk_free_MiB": 913650
+    },
+    {
+      "seconds": 2774.828,
+      "acknowledged_before_query": 17005000,
+      "visible_rows": 17005000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232696,
+      "clickhouse_disk_free_MiB": 913672
+    },
+    {
+      "seconds": 2786.953,
+      "acknowledged_before_query": 17010000,
+      "visible_rows": 17010000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232696,
+      "clickhouse_disk_free_MiB": 913676
+    },
+    {
+      "seconds": 2799.047,
+      "acknowledged_before_query": 17015000,
+      "visible_rows": 17015000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232696,
+      "clickhouse_disk_free_MiB": 913671
+    },
+    {
+      "seconds": 2811.156,
+      "acknowledged_before_query": 17020000,
+      "visible_rows": 17020000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232694,
+      "clickhouse_disk_free_MiB": 913689
+    },
+    {
+      "seconds": 2823.25,
+      "acknowledged_before_query": 17025000,
+      "visible_rows": 17025000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232694,
+      "clickhouse_disk_free_MiB": 913689
+    },
+    {
+      "seconds": 2835.406,
+      "acknowledged_before_query": 17030000,
+      "visible_rows": 17030000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232694,
+      "clickhouse_disk_free_MiB": 913681
+    },
+    {
+      "seconds": 2847.641,
+      "acknowledged_before_query": 17035000,
+      "visible_rows": 17035000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232694,
+      "clickhouse_disk_free_MiB": 913650
+    },
+    {
+      "seconds": 2859.766,
+      "acknowledged_before_query": 17040000,
+      "visible_rows": 17040000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232662,
+      "clickhouse_disk_free_MiB": 913647
+    },
+    {
+      "seconds": 2871.875,
+      "acknowledged_before_query": 17045000,
+      "visible_rows": 17045000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232662,
+      "clickhouse_disk_free_MiB": 913652
+    },
+    {
+      "seconds": 2883.985,
+      "acknowledged_before_query": 17050000,
+      "visible_rows": 17050000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232662,
+      "clickhouse_disk_free_MiB": 913663
+    },
+    {
+      "seconds": 2896.078,
+      "acknowledged_before_query": 17055000,
+      "visible_rows": 17055000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232662,
+      "clickhouse_disk_free_MiB": 913660
+    },
+    {
+      "seconds": 2908.188,
+      "acknowledged_before_query": 17060000,
+      "visible_rows": 17065000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232662,
+      "clickhouse_disk_free_MiB": 913672
+    },
+    {
+      "seconds": 2920.297,
+      "acknowledged_before_query": 17070000,
+      "visible_rows": 17070000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232662,
+      "clickhouse_disk_free_MiB": 913681
+    },
+    {
+      "seconds": 2932.391,
+      "acknowledged_before_query": 17075000,
+      "visible_rows": 17075000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232662,
+      "clickhouse_disk_free_MiB": 913676
+    },
+    {
+      "seconds": 2944.516,
+      "acknowledged_before_query": 17080000,
+      "visible_rows": 17080000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232662,
+      "clickhouse_disk_free_MiB": 913668
+    },
+    {
+      "seconds": 2956.656,
+      "acknowledged_before_query": 17085000,
+      "visible_rows": 17085000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232663,
+      "clickhouse_disk_free_MiB": 913671
+    },
+    {
+      "seconds": 2968.813,
+      "acknowledged_before_query": 17090000,
+      "visible_rows": 17090000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232662,
+      "clickhouse_disk_free_MiB": 913667
+    },
+    {
+      "seconds": 2980.938,
+      "acknowledged_before_query": 17095000,
+      "visible_rows": 17095000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232661,
+      "clickhouse_disk_free_MiB": 913659
+    },
+    {
+      "seconds": 2993.063,
+      "acknowledged_before_query": 17105000,
+      "visible_rows": 17105000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232661,
+      "clickhouse_disk_free_MiB": 913663
+    },
+    {
+      "seconds": 3005.219,
+      "acknowledged_before_query": 17110000,
+      "visible_rows": 17110000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232661,
+      "clickhouse_disk_free_MiB": 913660
+    },
+    {
+      "seconds": 3017.328,
+      "acknowledged_before_query": 17115000,
+      "visible_rows": 17115000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232661,
+      "clickhouse_disk_free_MiB": 913657
+    },
+    {
+      "seconds": 3029.422,
+      "acknowledged_before_query": 17120000,
+      "visible_rows": 17120000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232660,
+      "clickhouse_disk_free_MiB": 913662
+    },
+    {
+      "seconds": 3041.5,
+      "acknowledged_before_query": 17125000,
+      "visible_rows": 17125000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232660,
+      "clickhouse_disk_free_MiB": 913657
+    },
+    {
+      "seconds": 3053.625,
+      "acknowledged_before_query": 17130000,
+      "visible_rows": 17130000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232660,
+      "clickhouse_disk_free_MiB": 913654
+    },
+    {
+      "seconds": 3065.735,
+      "acknowledged_before_query": 17135000,
+      "visible_rows": 17135000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232659,
+      "clickhouse_disk_free_MiB": 913654
+    },
+    {
+      "seconds": 3077.844,
+      "acknowledged_before_query": 17145000,
+      "visible_rows": 17145000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232627,
+      "clickhouse_disk_free_MiB": 913651
+    },
+    {
+      "seconds": 3089.906,
+      "acknowledged_before_query": 17150000,
+      "visible_rows": 17150000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232627,
+      "clickhouse_disk_free_MiB": 913642
+    },
+    {
+      "seconds": 3102.281,
+      "acknowledged_before_query": 17155000,
+      "visible_rows": 17155000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232627,
+      "clickhouse_disk_free_MiB": 913638
+    },
+    {
+      "seconds": 3114.36,
+      "acknowledged_before_query": 17160000,
+      "visible_rows": 17160000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232627,
+      "clickhouse_disk_free_MiB": 913640
+    },
+    {
+      "seconds": 3126.469,
+      "acknowledged_before_query": 17165000,
+      "visible_rows": 17165000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232627,
+      "clickhouse_disk_free_MiB": 913606
+    },
+    {
+      "seconds": 3138.563,
+      "acknowledged_before_query": 17175000,
+      "visible_rows": 17175000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232627,
+      "clickhouse_disk_free_MiB": 913604
+    },
+    {
+      "seconds": 3150.688,
+      "acknowledged_before_query": 17180000,
+      "visible_rows": 17180000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232626,
+      "clickhouse_disk_free_MiB": 913606
+    },
+    {
+      "seconds": 3162.813,
+      "acknowledged_before_query": 17185000,
+      "visible_rows": 17185000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232626,
+      "clickhouse_disk_free_MiB": 913600
+    },
+    {
+      "seconds": 3174.969,
+      "acknowledged_before_query": 17190000,
+      "visible_rows": 17195000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232626,
+      "clickhouse_disk_free_MiB": 913595
+    },
+    {
+      "seconds": 3187.078,
+      "acknowledged_before_query": 17200000,
+      "visible_rows": 17200000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232626,
+      "clickhouse_disk_free_MiB": 913597
+    },
+    {
+      "seconds": 3199.25,
+      "acknowledged_before_query": 17205000,
+      "visible_rows": 17205000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232626,
+      "clickhouse_disk_free_MiB": 913594
+    },
+    {
+      "seconds": 3211.36,
+      "acknowledged_before_query": 17215000,
+      "visible_rows": 17215000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232625,
+      "clickhouse_disk_free_MiB": 913593
+    },
+    {
+      "seconds": 3223.469,
+      "acknowledged_before_query": 17220000,
+      "visible_rows": 17220000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232584,
+      "clickhouse_disk_free_MiB": 913585
+    },
+    {
+      "seconds": 3235.547,
+      "acknowledged_before_query": 17225000,
+      "visible_rows": 17225000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232585,
+      "clickhouse_disk_free_MiB": 913585
+    },
+    {
+      "seconds": 3247.688,
+      "acknowledged_before_query": 17230000,
+      "visible_rows": 17230000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232586,
+      "clickhouse_disk_free_MiB": 913584
+    },
+    {
+      "seconds": 3259.781,
+      "acknowledged_before_query": 17235000,
+      "visible_rows": 17235000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232586,
+      "clickhouse_disk_free_MiB": 913583
+    },
+    {
+      "seconds": 3271.906,
+      "acknowledged_before_query": 17245000,
+      "visible_rows": 17245000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232586,
+      "clickhouse_disk_free_MiB": 913579
+    },
+    {
+      "seconds": 3284.016,
+      "acknowledged_before_query": 17250000,
+      "visible_rows": 17250000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232586,
+      "clickhouse_disk_free_MiB": 913593
+    },
+    {
+      "seconds": 3296.11,
+      "acknowledged_before_query": 17255000,
+      "visible_rows": 17255000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232587,
+      "clickhouse_disk_free_MiB": 913587
+    },
+    {
+      "seconds": 3308.219,
+      "acknowledged_before_query": 17260000,
+      "visible_rows": 17260000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232587,
+      "clickhouse_disk_free_MiB": 913587
+    },
+    {
+      "seconds": 3320.313,
+      "acknowledged_before_query": 17265000,
+      "visible_rows": 17265000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232554,
+      "clickhouse_disk_free_MiB": 913641
+    },
+    {
+      "seconds": 3332.422,
+      "acknowledged_before_query": 17270000,
+      "visible_rows": 17270000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232513,
+      "clickhouse_disk_free_MiB": 913646
+    },
+    {
+      "seconds": 3344.516,
+      "acknowledged_before_query": 17280000,
+      "visible_rows": 17280000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232513,
+      "clickhouse_disk_free_MiB": 913642
+    },
+    {
+      "seconds": 3356.625,
+      "acknowledged_before_query": 17285000,
+      "visible_rows": 17285000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232513,
+      "clickhouse_disk_free_MiB": 913633
+    },
+    {
+      "seconds": 3368.766,
+      "acknowledged_before_query": 17290000,
+      "visible_rows": 17290000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232513,
+      "clickhouse_disk_free_MiB": 913629
+    },
+    {
+      "seconds": 3380.875,
+      "acknowledged_before_query": 17295000,
+      "visible_rows": 17295000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232513,
+      "clickhouse_disk_free_MiB": 913637
+    },
+    {
+      "seconds": 3392.953,
+      "acknowledged_before_query": 17300000,
+      "visible_rows": 17300000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232513,
+      "clickhouse_disk_free_MiB": 913634
+    },
+    {
+      "seconds": 3405.063,
+      "acknowledged_before_query": 17310000,
+      "visible_rows": 17310000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232513,
+      "clickhouse_disk_free_MiB": 913623
+    },
+    {
+      "seconds": 3417.156,
+      "acknowledged_before_query": 17315000,
+      "visible_rows": 17315000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232513,
+      "clickhouse_disk_free_MiB": 913623
+    },
+    {
+      "seconds": 3429.266,
+      "acknowledged_before_query": 17320000,
+      "visible_rows": 17320000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232513,
+      "clickhouse_disk_free_MiB": 913626
+    },
+    {
+      "seconds": 3441.375,
+      "acknowledged_before_query": 17325000,
+      "visible_rows": 17325000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232513,
+      "clickhouse_disk_free_MiB": 913621
+    },
+    {
+      "seconds": 3453.453,
+      "acknowledged_before_query": 17330000,
+      "visible_rows": 17330000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232513,
+      "clickhouse_disk_free_MiB": 913611
+    },
+    {
+      "seconds": 3465.563,
+      "acknowledged_before_query": 17340000,
+      "visible_rows": 17340000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232513,
+      "clickhouse_disk_free_MiB": 913609
+    },
+    {
+      "seconds": 3477.672,
+      "acknowledged_before_query": 17345000,
+      "visible_rows": 17345000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232513,
+      "clickhouse_disk_free_MiB": 913613
+    },
+    {
+      "seconds": 3489.766,
+      "acknowledged_before_query": 17350000,
+      "visible_rows": 17350000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232513,
+      "clickhouse_disk_free_MiB": 913609
+    },
+    {
+      "seconds": 3501.906,
+      "acknowledged_before_query": 17360000,
+      "visible_rows": 17360000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232513,
+      "clickhouse_disk_free_MiB": 913601
+    },
+    {
+      "seconds": 3513.985,
+      "acknowledged_before_query": 17365000,
+      "visible_rows": 17365000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232513,
+      "clickhouse_disk_free_MiB": 913604
+    },
+    {
+      "seconds": 3526.078,
+      "acknowledged_before_query": 17370000,
+      "visible_rows": 17370000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232513,
+      "clickhouse_disk_free_MiB": 913603
+    },
+    {
+      "seconds": 3538.203,
+      "acknowledged_before_query": 17380000,
+      "visible_rows": 17380000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232521,
+      "clickhouse_disk_free_MiB": 913593
+    },
+    {
+      "seconds": 3550.438,
+      "acknowledged_before_query": 17385000,
+      "visible_rows": 17385000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232521,
+      "clickhouse_disk_free_MiB": 913593
+    },
+    {
+      "seconds": 3562.547,
+      "acknowledged_before_query": 17390000,
+      "visible_rows": 17390000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232489,
+      "clickhouse_disk_free_MiB": 913602
+    },
+    {
+      "seconds": 3574.703,
+      "acknowledged_before_query": 17400000,
+      "visible_rows": 17400000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232489,
+      "clickhouse_disk_free_MiB": 913585
+    },
+    {
+      "seconds": 3586.813,
+      "acknowledged_before_query": 17405000,
+      "visible_rows": 17405000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232489,
+      "clickhouse_disk_free_MiB": 913584
+    },
+    {
+      "seconds": 3599.0,
+      "acknowledged_before_query": 17410000,
+      "visible_rows": 17410000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232489,
+      "clickhouse_disk_free_MiB": 913607
+    },
+    {
+      "seconds": 3611.094,
+      "acknowledged_before_query": 17420000,
+      "visible_rows": 17420000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232489,
+      "clickhouse_disk_free_MiB": 913615
+    },
+    {
+      "seconds": 3623.203,
+      "acknowledged_before_query": 17425000,
+      "visible_rows": 17425000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232489,
+      "clickhouse_disk_free_MiB": 913610
+    },
+    {
+      "seconds": 3635.297,
+      "acknowledged_before_query": 17430000,
+      "visible_rows": 17430000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232488,
+      "clickhouse_disk_free_MiB": 913609
+    },
+    {
+      "seconds": 3647.406,
+      "acknowledged_before_query": 17440000,
+      "visible_rows": 17440000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232488,
+      "clickhouse_disk_free_MiB": 913610
+    },
+    {
+      "seconds": 3659.485,
+      "acknowledged_before_query": 17445000,
+      "visible_rows": 17445000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232488,
+      "clickhouse_disk_free_MiB": 913608
+    },
+    {
+      "seconds": 3671.625,
+      "acknowledged_before_query": 17450000,
+      "visible_rows": 17450000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232488,
+      "clickhouse_disk_free_MiB": 913602
+    },
+    {
+      "seconds": 3683.766,
+      "acknowledged_before_query": 17450000,
+      "visible_rows": 17450000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232509,
+      "clickhouse_disk_free_MiB": 913603
+    },
+    {
+      "seconds": 3695.922,
+      "acknowledged_before_query": 17455000,
+      "visible_rows": 17455000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232509,
+      "clickhouse_disk_free_MiB": 913596
+    },
+    {
+      "seconds": 3708.281,
+      "acknowledged_before_query": 17460000,
+      "visible_rows": 17460000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232509,
+      "clickhouse_disk_free_MiB": 913606
+    },
+    {
+      "seconds": 3720.438,
+      "acknowledged_before_query": 17460000,
+      "visible_rows": 17460000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232509,
+      "clickhouse_disk_free_MiB": 913607
+    },
+    {
+      "seconds": 3733.0,
+      "acknowledged_before_query": 17460000,
+      "visible_rows": 17460000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232509,
+      "clickhouse_disk_free_MiB": 913605
+    },
+    {
+      "seconds": 3746.11,
+      "acknowledged_before_query": 17460000,
+      "visible_rows": 17460000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232508,
+      "clickhouse_disk_free_MiB": 913603
+    },
+    {
+      "seconds": 3759.344,
+      "acknowledged_before_query": 17460000,
+      "visible_rows": 17460000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232508,
+      "clickhouse_disk_free_MiB": 913612
+    },
+    {
+      "seconds": 3776.766,
+      "acknowledged_before_query": 17460000,
+      "visible_rows": 17460000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232508,
+      "clickhouse_disk_free_MiB": 913612
+    },
+    {
+      "seconds": 3799.344,
+      "acknowledged_before_query": 17460000,
+      "visible_rows": 17460000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232476,
+      "clickhouse_disk_free_MiB": 913627
+    },
+    {
+      "seconds": 3816.5,
+      "acknowledged_before_query": 17460000,
+      "visible_rows": 17460000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232380,
+      "clickhouse_disk_free_MiB": 913628
+    },
+    {
+      "seconds": 3830.125,
+      "acknowledged_before_query": 17460000,
+      "visible_rows": 17460000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232380,
+      "clickhouse_disk_free_MiB": 913627
+    },
+    {
+      "seconds": 3842.75,
+      "acknowledged_before_query": 17460000,
+      "visible_rows": 17460000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232380,
+      "clickhouse_disk_free_MiB": 913630
+    },
+    {
+      "seconds": 3854.922,
+      "acknowledged_before_query": 17485000,
+      "visible_rows": 17485000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232380,
+      "clickhouse_disk_free_MiB": 913618
+    },
+    {
+      "seconds": 3867.063,
+      "acknowledged_before_query": 17555000,
+      "visible_rows": 17555000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232348,
+      "clickhouse_disk_free_MiB": 913590
+    },
+    {
+      "seconds": 3879.188,
+      "acknowledged_before_query": 17625000,
+      "visible_rows": 17625000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232348,
+      "clickhouse_disk_free_MiB": 913564
+    },
+    {
+      "seconds": 3891.328,
+      "acknowledged_before_query": 17695000,
+      "visible_rows": 17700000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232348,
+      "clickhouse_disk_free_MiB": 913527
+    },
+    {
+      "seconds": 3903.563,
+      "acknowledged_before_query": 17765000,
+      "visible_rows": 17770000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232316,
+      "clickhouse_disk_free_MiB": 913488
+    },
+    {
+      "seconds": 3915.797,
+      "acknowledged_before_query": 17840000,
+      "visible_rows": 17845000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232316,
+      "clickhouse_disk_free_MiB": 913453
+    },
+    {
+      "seconds": 3928.031,
+      "acknowledged_before_query": 17915000,
+      "visible_rows": 17915000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232316,
+      "clickhouse_disk_free_MiB": 913437
+    },
+    {
+      "seconds": 3940.156,
+      "acknowledged_before_query": 17995000,
+      "visible_rows": 17995000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232284,
+      "clickhouse_disk_free_MiB": 913399
+    },
+    {
+      "seconds": 3952.266,
+      "acknowledged_before_query": 18045000,
+      "visible_rows": 18045000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232252,
+      "clickhouse_disk_free_MiB": 913369
+    },
+    {
+      "seconds": 3964.375,
+      "acknowledged_before_query": 18100000,
+      "visible_rows": 18100000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232252,
+      "clickhouse_disk_free_MiB": 913344
+    },
+    {
+      "seconds": 3976.61,
+      "acknowledged_before_query": 18155000,
+      "visible_rows": 18160000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232252,
+      "clickhouse_disk_free_MiB": 913315
+    },
+    {
+      "seconds": 3988.719,
+      "acknowledged_before_query": 18215000,
+      "visible_rows": 18215000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232220,
+      "clickhouse_disk_free_MiB": 913254
+    },
+    {
+      "seconds": 4000.844,
+      "acknowledged_before_query": 18280000,
+      "visible_rows": 18280000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232220,
+      "clickhouse_disk_free_MiB": 913162
+    },
+    {
+      "seconds": 4012.985,
+      "acknowledged_before_query": 18340000,
+      "visible_rows": 18340000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232188,
+      "clickhouse_disk_free_MiB": 913125
+    },
+    {
+      "seconds": 4025.203,
+      "acknowledged_before_query": 18405000,
+      "visible_rows": 18405000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232156,
+      "clickhouse_disk_free_MiB": 913104
+    },
+    {
+      "seconds": 4037.375,
+      "acknowledged_before_query": 18465000,
+      "visible_rows": 18470000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232124,
+      "clickhouse_disk_free_MiB": 913068
+    },
+    {
+      "seconds": 4049.594,
+      "acknowledged_before_query": 18525000,
+      "visible_rows": 18525000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232124,
+      "clickhouse_disk_free_MiB": 913041
+    },
+    {
+      "seconds": 4061.797,
+      "acknowledged_before_query": 18580000,
+      "visible_rows": 18580000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232092,
+      "clickhouse_disk_free_MiB": 913028
+    },
+    {
+      "seconds": 4073.922,
+      "acknowledged_before_query": 18620000,
+      "visible_rows": 18620000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232091,
+      "clickhouse_disk_free_MiB": 913005
+    },
+    {
+      "seconds": 4086.031,
+      "acknowledged_before_query": 18655000,
+      "visible_rows": 18655000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232091,
+      "clickhouse_disk_free_MiB": 912989
+    },
+    {
+      "seconds": 4098.156,
+      "acknowledged_before_query": 18690000,
+      "visible_rows": 18690000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232091,
+      "clickhouse_disk_free_MiB": 912966
+    },
+    {
+      "seconds": 4110.266,
+      "acknowledged_before_query": 18725000,
+      "visible_rows": 18725000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232091,
+      "clickhouse_disk_free_MiB": 912954
+    },
+    {
+      "seconds": 4122.391,
+      "acknowledged_before_query": 18760000,
+      "visible_rows": 18760000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232059,
+      "clickhouse_disk_free_MiB": 912933
+    },
+    {
+      "seconds": 4134.5,
+      "acknowledged_before_query": 18795000,
+      "visible_rows": 18795000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232059,
+      "clickhouse_disk_free_MiB": 912920
+    },
+    {
+      "seconds": 4146.75,
+      "acknowledged_before_query": 18835000,
+      "visible_rows": 18835000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232059,
+      "clickhouse_disk_free_MiB": 912895
+    },
+    {
+      "seconds": 4158.86,
+      "acknowledged_before_query": 18865000,
+      "visible_rows": 18870000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232059,
+      "clickhouse_disk_free_MiB": 912877
+    },
+    {
+      "seconds": 4171.0,
+      "acknowledged_before_query": 18900000,
+      "visible_rows": 18900000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232027,
+      "clickhouse_disk_free_MiB": 912865
+    },
+    {
+      "seconds": 4183.11,
+      "acknowledged_before_query": 18935000,
+      "visible_rows": 18935000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232027,
+      "clickhouse_disk_free_MiB": 912837
+    },
+    {
+      "seconds": 4195.422,
+      "acknowledged_before_query": 18975000,
+      "visible_rows": 18975000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232027,
+      "clickhouse_disk_free_MiB": 912816
+    },
+    {
+      "seconds": 4207.516,
+      "acknowledged_before_query": 19015000,
+      "visible_rows": 19015000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 232027,
+      "clickhouse_disk_free_MiB": 912789
+    },
+    {
+      "seconds": 4219.625,
+      "acknowledged_before_query": 19050000,
+      "visible_rows": 19050000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 231995,
+      "clickhouse_disk_free_MiB": 912772
+    },
+    {
+      "seconds": 4231.703,
+      "acknowledged_before_query": 19090000,
+      "visible_rows": 19090000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 231995,
+      "clickhouse_disk_free_MiB": 912749
+    },
+    {
+      "seconds": 4243.797,
+      "acknowledged_before_query": 19130000,
+      "visible_rows": 19130000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 231963,
+      "clickhouse_disk_free_MiB": 912725
+    },
+    {
+      "seconds": 4256.031,
+      "acknowledged_before_query": 19175000,
+      "visible_rows": 19175000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 231963,
+      "clickhouse_disk_free_MiB": 912698
+    },
+    {
+      "seconds": 4268.25,
+      "acknowledged_before_query": 19215000,
+      "visible_rows": 19215000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 231963,
+      "clickhouse_disk_free_MiB": 912671
+    },
+    {
+      "seconds": 4280.453,
+      "acknowledged_before_query": 19255000,
+      "visible_rows": 19255000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 231963,
+      "clickhouse_disk_free_MiB": 912615
+    },
+    {
+      "seconds": 4292.547,
+      "acknowledged_before_query": 19300000,
+      "visible_rows": 19300000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 231931,
+      "clickhouse_disk_free_MiB": 912584
+    },
+    {
+      "seconds": 4304.672,
+      "acknowledged_before_query": 19350000,
+      "visible_rows": 19350000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 231931,
+      "clickhouse_disk_free_MiB": 912563
+    },
+    {
+      "seconds": 4316.766,
+      "acknowledged_before_query": 19400000,
+      "visible_rows": 19400000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 231899,
+      "clickhouse_disk_free_MiB": 912542
+    },
+    {
+      "seconds": 4328.86,
+      "acknowledged_before_query": 19455000,
+      "visible_rows": 19455000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 231899,
+      "clickhouse_disk_free_MiB": 912511
+    },
+    {
+      "seconds": 4341.0,
+      "acknowledged_before_query": 19495000,
+      "visible_rows": 19495000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 231867,
+      "clickhouse_disk_free_MiB": 912430
+    },
+    {
+      "seconds": 4353.125,
+      "acknowledged_before_query": 19525000,
+      "visible_rows": 19525000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 231803,
+      "clickhouse_disk_free_MiB": 912262
+    },
+    {
+      "seconds": 4365.266,
+      "acknowledged_before_query": 19570000,
+      "visible_rows": 19570000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 231739,
+      "clickhouse_disk_free_MiB": 912254
+    },
+    {
+      "seconds": 4377.391,
+      "acknowledged_before_query": 19615000,
+      "visible_rows": 19615000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 231707,
+      "clickhouse_disk_free_MiB": 912247
+    },
+    {
+      "seconds": 4389.578,
+      "acknowledged_before_query": 19665000,
+      "visible_rows": 19670000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 231707,
+      "clickhouse_disk_free_MiB": 912245
+    },
+    {
+      "seconds": 4401.797,
+      "acknowledged_before_query": 19715000,
+      "visible_rows": 19715000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 231675,
+      "clickhouse_disk_free_MiB": 912249
+    },
+    {
+      "seconds": 4414.031,
+      "acknowledged_before_query": 19740000,
+      "visible_rows": 19740000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 231675,
+      "clickhouse_disk_free_MiB": 912247
+    },
+    {
+      "seconds": 4426.406,
+      "acknowledged_before_query": 19740000,
+      "visible_rows": 19740000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 231675,
+      "clickhouse_disk_free_MiB": 912255
+    },
+    {
+      "seconds": 4438.547,
+      "acknowledged_before_query": 19740000,
+      "visible_rows": 19740000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 231643,
+      "clickhouse_disk_free_MiB": 912266
+    },
+    {
+      "seconds": 4451.781,
+      "acknowledged_before_query": 19740000,
+      "visible_rows": 19740000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 231643,
+      "clickhouse_disk_free_MiB": 912299
+    },
+    {
+      "seconds": 4469.391,
+      "acknowledged_before_query": 19740000,
+      "visible_rows": 19740000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 231643,
+      "clickhouse_disk_free_MiB": 912307
+    },
+    {
+      "seconds": 4481.656,
+      "acknowledged_before_query": 19755000,
+      "visible_rows": 19755000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 231643,
+      "clickhouse_disk_free_MiB": 912403
+    },
+    {
+      "seconds": 4494.0,
+      "acknowledged_before_query": 19765000,
+      "visible_rows": 19770000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 231643,
+      "clickhouse_disk_free_MiB": 912416
+    },
+    {
+      "seconds": 4506.328,
+      "acknowledged_before_query": 19785000,
+      "visible_rows": 19785000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 231643,
+      "clickhouse_disk_free_MiB": 912403
+    },
+    {
+      "seconds": 4518.406,
+      "acknowledged_before_query": 19850000,
+      "visible_rows": 19850000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 231643,
+      "clickhouse_disk_free_MiB": 912397
+    },
+    {
+      "seconds": 4530.625,
+      "acknowledged_before_query": 19875000,
+      "visible_rows": 19875000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 231643,
+      "clickhouse_disk_free_MiB": 912404
+    },
+    {
+      "seconds": 4544.125,
+      "acknowledged_before_query": 19910000,
+      "visible_rows": 19910000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 231611,
+      "clickhouse_disk_free_MiB": 912415
+    },
+    {
+      "seconds": 4557.75,
+      "acknowledged_before_query": 19910000,
+      "visible_rows": 19910000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 231579,
+      "clickhouse_disk_free_MiB": 912422
+    },
+    {
+      "seconds": 4571.125,
+      "acknowledged_before_query": 19910000,
+      "visible_rows": 19910000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 231547,
+      "clickhouse_disk_free_MiB": 912426
+    },
+    {
+      "seconds": 4583.86,
+      "acknowledged_before_query": 19910000,
+      "visible_rows": 19910000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 231483,
+      "clickhouse_disk_free_MiB": 912441
+    },
+    {
+      "seconds": 4596.36,
+      "acknowledged_before_query": 19910000,
+      "visible_rows": 19915000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 231291,
+      "clickhouse_disk_free_MiB": 912447
+    },
+    {
+      "seconds": 4608.766,
+      "acknowledged_before_query": 19910000,
+      "visible_rows": 19915000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 231259,
+      "clickhouse_disk_free_MiB": 912451
+    },
+    {
+      "seconds": 4621.188,
+      "acknowledged_before_query": 19915000,
+      "visible_rows": 19915000,
+      "pending_global": 5000,
+      "while_sending": true,
+      "host_free_MiB": 231259,
+      "clickhouse_disk_free_MiB": 912453
+    },
+    {
+      "seconds": 4633.563,
+      "acknowledged_before_query": 19920000,
+      "visible_rows": 19920000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 231227,
+      "clickhouse_disk_free_MiB": 912461
+    },
+    {
+      "seconds": 4645.844,
+      "acknowledged_before_query": 19920000,
+      "visible_rows": 19920000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 231099,
+      "clickhouse_disk_free_MiB": 912473
+    },
+    {
+      "seconds": 4658.141,
+      "acknowledged_before_query": 19920000,
+      "visible_rows": 19920000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 231067,
+      "clickhouse_disk_free_MiB": 912479
+    },
+    {
+      "seconds": 4671.641,
+      "acknowledged_before_query": 19920000,
+      "visible_rows": 19920000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 230811,
+      "clickhouse_disk_free_MiB": 912506
+    },
+    {
+      "seconds": 4684.031,
+      "acknowledged_before_query": 19920000,
+      "visible_rows": 19920000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 230683,
+      "clickhouse_disk_free_MiB": 912509
+    },
+    {
+      "seconds": 4696.5,
+      "acknowledged_before_query": 19920000,
+      "visible_rows": 19920000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 230683,
+      "clickhouse_disk_free_MiB": 912524
+    },
+    {
+      "seconds": 4708.844,
+      "acknowledged_before_query": 19935000,
+      "visible_rows": 19940000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 230619,
+      "clickhouse_disk_free_MiB": 912523
+    },
+    {
+      "seconds": 4721.156,
+      "acknowledged_before_query": 19935000,
+      "visible_rows": 19940000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 230523,
+      "clickhouse_disk_free_MiB": 912538
+    },
+    {
+      "seconds": 4733.563,
+      "acknowledged_before_query": 19940000,
+      "visible_rows": 19940000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 230523,
+      "clickhouse_disk_free_MiB": 912548
+    },
+    {
+      "seconds": 4745.828,
+      "acknowledged_before_query": 19940000,
+      "visible_rows": 19940000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 230523,
+      "clickhouse_disk_free_MiB": 912559
+    },
+    {
+      "seconds": 4758.094,
+      "acknowledged_before_query": 19945000,
+      "visible_rows": 19945000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 230523,
+      "clickhouse_disk_free_MiB": 912561
+    },
+    {
+      "seconds": 4770.406,
+      "acknowledged_before_query": 19955000,
+      "visible_rows": 19955000,
+      "pending_global": 0,
+      "while_sending": true,
+      "host_free_MiB": 230523,
+      "clickhouse_disk_free_MiB": 912608
+    }
+  ],
+  "visibility_probes": [
+    {
+      "batch_end": 5000,
+      "observed_seconds": 5.86,
+      "generated_to_visible_ms": 5860.0,
+      "post_to_visible_ms": 5797.0
+    },
+    {
+      "batch_end": 105000,
+      "observed_seconds": 19.953,
+      "generated_to_visible_ms": 500.0,
+      "post_to_visible_ms": 453.0
+    },
+    {
+      "batch_end": 205000,
+      "observed_seconds": 32.281,
+      "generated_to_visible_ms": 531.0,
+      "post_to_visible_ms": 484.0
+    },
+    {
+      "batch_end": 305000,
+      "observed_seconds": 43.094,
+      "generated_to_visible_ms": 484.0,
+      "post_to_visible_ms": 438.0
+    },
+    {
+      "batch_end": 405000,
+      "observed_seconds": 53.641,
+      "generated_to_visible_ms": 531.0,
+      "post_to_visible_ms": 485.0
+    },
+    {
+      "batch_end": 505000,
+      "observed_seconds": 64.328,
+      "generated_to_visible_ms": 547.0,
+      "post_to_visible_ms": 500.0
+    },
+    {
+      "batch_end": 605000,
+      "observed_seconds": 75.031,
+      "generated_to_visible_ms": 484.0,
+      "post_to_visible_ms": 437.0
+    },
+    {
+      "batch_end": 705000,
+      "observed_seconds": 84.985,
+      "generated_to_visible_ms": 438.0,
+      "post_to_visible_ms": 391.0
+    },
+    {
+      "batch_end": 805000,
+      "observed_seconds": 95.75,
+      "generated_to_visible_ms": 500.0,
+      "post_to_visible_ms": 453.0
+    },
+    {
+      "batch_end": 905000,
+      "observed_seconds": 105.922,
+      "generated_to_visible_ms": 484.0,
+      "post_to_visible_ms": 453.0
+    },
+    {
+      "batch_end": 1005000,
+      "observed_seconds": 116.188,
+      "generated_to_visible_ms": 438.0,
+      "post_to_visible_ms": 391.0
+    },
+    {
+      "batch_end": 1105000,
+      "observed_seconds": 126.172,
+      "generated_to_visible_ms": 422.0,
+      "post_to_visible_ms": 375.0
+    },
+    {
+      "batch_end": 1205000,
+      "observed_seconds": 136.094,
+      "generated_to_visible_ms": 500.0,
+      "post_to_visible_ms": 453.0
+    },
+    {
+      "batch_end": 1305000,
+      "observed_seconds": 145.922,
+      "generated_to_visible_ms": 453.0,
+      "post_to_visible_ms": 406.0
+    },
+    {
+      "batch_end": 1405000,
+      "observed_seconds": 156.11,
+      "generated_to_visible_ms": 516.0,
+      "post_to_visible_ms": 469.0
+    },
+    {
+      "batch_end": 1505000,
+      "observed_seconds": 166.125,
+      "generated_to_visible_ms": 469.0,
+      "post_to_visible_ms": 422.0
+    },
+    {
+      "batch_end": 1605000,
+      "observed_seconds": 175.985,
+      "generated_to_visible_ms": 438.0,
+      "post_to_visible_ms": 391.0
+    },
+    {
+      "batch_end": 1705000,
+      "observed_seconds": 186.016,
+      "generated_to_visible_ms": 469.0,
+      "post_to_visible_ms": 422.0
+    },
+    {
+      "batch_end": 1805000,
+      "observed_seconds": 196.891,
+      "generated_to_visible_ms": 531.0,
+      "post_to_visible_ms": 469.0
+    },
+    {
+      "batch_end": 1905000,
+      "observed_seconds": 208.75,
+      "generated_to_visible_ms": 531.0,
+      "post_to_visible_ms": 437.0
+    },
+    {
+      "batch_end": 2005000,
+      "observed_seconds": 220.422,
+      "generated_to_visible_ms": 516.0,
+      "post_to_visible_ms": 437.0
+    },
+    {
+      "batch_end": 2105000,
+      "observed_seconds": 232.25,
+      "generated_to_visible_ms": 625.0,
+      "post_to_visible_ms": 500.0
+    },
+    {
+      "batch_end": 2205000,
+      "observed_seconds": 244.156,
+      "generated_to_visible_ms": 515.0,
+      "post_to_visible_ms": 468.0
+    },
+    {
+      "batch_end": 2305000,
+      "observed_seconds": 256.141,
+      "generated_to_visible_ms": 547.0,
+      "post_to_visible_ms": 469.0
+    },
+    {
+      "batch_end": 2405000,
+      "observed_seconds": 268.11,
+      "generated_to_visible_ms": 579.0,
+      "post_to_visible_ms": 485.0
+    },
+    {
+      "batch_end": 2505000,
+      "observed_seconds": 279.75,
+      "generated_to_visible_ms": 515.0,
+      "post_to_visible_ms": 453.0
+    },
+    {
+      "batch_end": 2605000,
+      "observed_seconds": 292.594,
+      "generated_to_visible_ms": 625.0,
+      "post_to_visible_ms": 516.0
+    },
+    {
+      "batch_end": 2705000,
+      "observed_seconds": 305.188,
+      "generated_to_visible_ms": 563.0,
+      "post_to_visible_ms": 453.0
+    },
+    {
+      "batch_end": 2805000,
+      "observed_seconds": 317.422,
+      "generated_to_visible_ms": 453.0,
+      "post_to_visible_ms": 406.0
+    },
+    {
+      "batch_end": 2905000,
+      "observed_seconds": 329.578,
+      "generated_to_visible_ms": 515.0,
+      "post_to_visible_ms": 453.0
+    },
+    {
+      "batch_end": 3005000,
+      "observed_seconds": 341.375,
+      "generated_to_visible_ms": 609.0,
+      "post_to_visible_ms": 531.0
+    },
+    {
+      "batch_end": 3105000,
+      "observed_seconds": 352.906,
+      "generated_to_visible_ms": 718.0,
+      "post_to_visible_ms": 625.0
+    },
+    {
+      "batch_end": 3205000,
+      "observed_seconds": 364.266,
+      "generated_to_visible_ms": 531.0,
+      "post_to_visible_ms": 422.0
+    },
+    {
+      "batch_end": 3305000,
+      "observed_seconds": 375.531,
+      "generated_to_visible_ms": 546.0,
+      "post_to_visible_ms": 437.0
+    },
+    {
+      "batch_end": 3405000,
+      "observed_seconds": 386.75,
+      "generated_to_visible_ms": 484.0,
+      "post_to_visible_ms": 375.0
+    },
+    {
+      "batch_end": 3505000,
+      "observed_seconds": 397.672,
+      "generated_to_visible_ms": 500.0,
+      "post_to_visible_ms": 437.0
+    },
+    {
+      "batch_end": 3605000,
+      "observed_seconds": 408.438,
+      "generated_to_visible_ms": 422.0,
+      "post_to_visible_ms": 391.0
+    },
+    {
+      "batch_end": 3705000,
+      "observed_seconds": 418.828,
+      "generated_to_visible_ms": 468.0,
+      "post_to_visible_ms": 390.0
+    },
+    {
+      "batch_end": 3805000,
+      "observed_seconds": 429.578,
+      "generated_to_visible_ms": 515.0,
+      "post_to_visible_ms": 406.0
+    },
+    {
+      "batch_end": 3905000,
+      "observed_seconds": 440.203,
+      "generated_to_visible_ms": 468.0,
+      "post_to_visible_ms": 359.0
+    },
+    {
+      "batch_end": 4005000,
+      "observed_seconds": 451.031,
+      "generated_to_visible_ms": 484.0,
+      "post_to_visible_ms": 390.0
+    },
+    {
+      "batch_end": 4105000,
+      "observed_seconds": 462.297,
+      "generated_to_visible_ms": 453.0,
+      "post_to_visible_ms": 391.0
+    },
+    {
+      "batch_end": 4205000,
+      "observed_seconds": 473.422,
+      "generated_to_visible_ms": 547.0,
+      "post_to_visible_ms": 453.0
+    },
+    {
+      "batch_end": 4305000,
+      "observed_seconds": 484.235,
+      "generated_to_visible_ms": 516.0,
+      "post_to_visible_ms": 422.0
+    },
+    {
+      "batch_end": 4405000,
+      "observed_seconds": 495.656,
+      "generated_to_visible_ms": 515.0,
+      "post_to_visible_ms": 406.0
+    },
+    {
+      "batch_end": 4505000,
+      "observed_seconds": 507.11,
+      "generated_to_visible_ms": 485.0,
+      "post_to_visible_ms": 391.0
+    },
+    {
+      "batch_end": 4605000,
+      "observed_seconds": 518.156,
+      "generated_to_visible_ms": 546.0,
+      "post_to_visible_ms": 468.0
+    },
+    {
+      "batch_end": 4705000,
+      "observed_seconds": 529.641,
+      "generated_to_visible_ms": 516.0,
+      "post_to_visible_ms": 422.0
+    },
+    {
+      "batch_end": 4805000,
+      "observed_seconds": 540.485,
+      "generated_to_visible_ms": 454.0,
+      "post_to_visible_ms": 407.0
+    },
+    {
+      "batch_end": 4905000,
+      "observed_seconds": 551.547,
+      "generated_to_visible_ms": 547.0,
+      "post_to_visible_ms": 437.0
+    },
+    {
+      "batch_end": 5005000,
+      "observed_seconds": 562.313,
+      "generated_to_visible_ms": 453.0,
+      "post_to_visible_ms": 375.0
+    },
+    {
+      "batch_end": 5105000,
+      "observed_seconds": 573.438,
+      "generated_to_visible_ms": 532.0,
+      "post_to_visible_ms": 438.0
+    },
+    {
+      "batch_end": 5205000,
+      "observed_seconds": 584.11,
+      "generated_to_visible_ms": 532.0,
+      "post_to_visible_ms": 438.0
+    },
+    {
+      "batch_end": 5305000,
+      "observed_seconds": 594.547,
+      "generated_to_visible_ms": 437.0,
+      "post_to_visible_ms": 406.0
+    },
+    {
+      "batch_end": 5405000,
+      "observed_seconds": 605.485,
+      "generated_to_visible_ms": 547.0,
+      "post_to_visible_ms": 438.0
+    },
+    {
+      "batch_end": 5505000,
+      "observed_seconds": 616.047,
+      "generated_to_visible_ms": 484.0,
+      "post_to_visible_ms": 391.0
+    },
+    {
+      "batch_end": 5605000,
+      "observed_seconds": 626.953,
+      "generated_to_visible_ms": 562.0,
+      "post_to_visible_ms": 468.0
+    },
+    {
+      "batch_end": 5705000,
+      "observed_seconds": 637.516,
+      "generated_to_visible_ms": 469.0,
+      "post_to_visible_ms": 375.0
+    },
+    {
+      "batch_end": 5805000,
+      "observed_seconds": 647.891,
+      "generated_to_visible_ms": 453.0,
+      "post_to_visible_ms": 360.0
+    },
+    {
+      "batch_end": 5905000,
+      "observed_seconds": 658.469,
+      "generated_to_visible_ms": 469.0,
+      "post_to_visible_ms": 391.0
+    },
+    {
+      "batch_end": 6005000,
+      "observed_seconds": 669.016,
+      "generated_to_visible_ms": 485.0,
+      "post_to_visible_ms": 391.0
+    },
+    {
+      "batch_end": 6105000,
+      "observed_seconds": 679.578,
+      "generated_to_visible_ms": 453.0,
+      "post_to_visible_ms": 390.0
+    },
+    {
+      "batch_end": 6205000,
+      "observed_seconds": 690.016,
+      "generated_to_visible_ms": 485.0,
+      "post_to_visible_ms": 406.0
+    },
+    {
+      "batch_end": 6305000,
+      "observed_seconds": 700.172,
+      "generated_to_visible_ms": 469.0,
+      "post_to_visible_ms": 391.0
+    },
+    {
+      "batch_end": 6405000,
+      "observed_seconds": 710.703,
+      "generated_to_visible_ms": 484.0,
+      "post_to_visible_ms": 390.0
+    },
+    {
+      "batch_end": 6505000,
+      "observed_seconds": 720.922,
+      "generated_to_visible_ms": 422.0,
+      "post_to_visible_ms": 359.0
+    },
+    {
+      "batch_end": 6605000,
+      "observed_seconds": 731.188,
+      "generated_to_visible_ms": 500.0,
+      "post_to_visible_ms": 407.0
+    },
+    {
+      "batch_end": 6705000,
+      "observed_seconds": 741.469,
+      "generated_to_visible_ms": 453.0,
+      "post_to_visible_ms": 344.0
+    },
+    {
+      "batch_end": 6805000,
+      "observed_seconds": 751.594,
+      "generated_to_visible_ms": 547.0,
+      "post_to_visible_ms": 484.0
+    },
+    {
+      "batch_end": 6905000,
+      "observed_seconds": 761.61,
+      "generated_to_visible_ms": 500.0,
+      "post_to_visible_ms": 422.0
+    },
+    {
+      "batch_end": 7005000,
+      "observed_seconds": 772.016,
+      "generated_to_visible_ms": 453.0,
+      "post_to_visible_ms": 391.0
+    },
+    {
+      "batch_end": 7105000,
+      "observed_seconds": 782.344,
+      "generated_to_visible_ms": 469.0,
+      "post_to_visible_ms": 375.0
+    },
+    {
+      "batch_end": 7205000,
+      "observed_seconds": 792.735,
+      "generated_to_visible_ms": 469.0,
+      "post_to_visible_ms": 407.0
+    },
+    {
+      "batch_end": 7305000,
+      "observed_seconds": 803.235,
+      "generated_to_visible_ms": 641.0,
+      "post_to_visible_ms": 547.0
+    },
+    {
+      "batch_end": 7405000,
+      "observed_seconds": 813.5,
+      "generated_to_visible_ms": 437.0,
+      "post_to_visible_ms": 375.0
+    },
+    {
+      "batch_end": 7505000,
+      "observed_seconds": 823.828,
+      "generated_to_visible_ms": 500.0,
+      "post_to_visible_ms": 422.0
+    },
+    {
+      "batch_end": 7605000,
+      "observed_seconds": 834.469,
+      "generated_to_visible_ms": 406.0,
+      "post_to_visible_ms": 359.0
+    },
+    {
+      "batch_end": 7705000,
+      "observed_seconds": 845.078,
+      "generated_to_visible_ms": 500.0,
+      "post_to_visible_ms": 406.0
+    },
+    {
+      "batch_end": 7805000,
+      "observed_seconds": 855.86,
+      "generated_to_visible_ms": 532.0,
+      "post_to_visible_ms": 454.0
+    },
+    {
+      "batch_end": 7905000,
+      "observed_seconds": 866.5,
+      "generated_to_visible_ms": 500.0,
+      "post_to_visible_ms": 406.0
+    },
+    {
+      "batch_end": 8005000,
+      "observed_seconds": 876.75,
+      "generated_to_visible_ms": 453.0,
+      "post_to_visible_ms": 375.0
+    },
+    {
+      "batch_end": 8105000,
+      "observed_seconds": 887.016,
+      "generated_to_visible_ms": 391.0,
+      "post_to_visible_ms": 344.0
+    },
+    {
+      "batch_end": 8205000,
+      "observed_seconds": 897.61,
+      "generated_to_visible_ms": 438.0,
+      "post_to_visible_ms": 391.0
+    },
+    {
+      "batch_end": 8305000,
+      "observed_seconds": 908.203,
+      "generated_to_visible_ms": 468.0,
+      "post_to_visible_ms": 406.0
+    },
+    {
+      "batch_end": 8405000,
+      "observed_seconds": 918.985,
+      "generated_to_visible_ms": 469.0,
+      "post_to_visible_ms": 375.0
+    },
+    {
+      "batch_end": 8505000,
+      "observed_seconds": 930.672,
+      "generated_to_visible_ms": 531.0,
+      "post_to_visible_ms": 437.0
+    },
+    {
+      "batch_end": 8605000,
+      "observed_seconds": 943.813,
+      "generated_to_visible_ms": 485.0,
+      "post_to_visible_ms": 422.0
+    },
+    {
+      "batch_end": 8705000,
+      "observed_seconds": 957.063,
+      "generated_to_visible_ms": 438.0,
+      "post_to_visible_ms": 391.0
+    },
+    {
+      "batch_end": 8805000,
+      "observed_seconds": 970.453,
+      "generated_to_visible_ms": 515.0,
+      "post_to_visible_ms": 468.0
+    },
+    {
+      "batch_end": 8905000,
+      "observed_seconds": 983.578,
+      "generated_to_visible_ms": 562.0,
+      "post_to_visible_ms": 500.0
+    },
+    {
+      "batch_end": 9005000,
+      "observed_seconds": 995.906,
+      "generated_to_visible_ms": 437.0,
+      "post_to_visible_ms": 390.0
+    },
+    {
+      "batch_end": 9105000,
+      "observed_seconds": 1007.766,
+      "generated_to_visible_ms": 516.0,
+      "post_to_visible_ms": 469.0
+    },
+    {
+      "batch_end": 9205000,
+      "observed_seconds": 1021.203,
+      "generated_to_visible_ms": 531.0,
+      "post_to_visible_ms": 468.0
+    },
+    {
+      "batch_end": 9305000,
+      "observed_seconds": 1033.953,
+      "generated_to_visible_ms": 547.0,
+      "post_to_visible_ms": 453.0
+    },
+    {
+      "batch_end": 9405000,
+      "observed_seconds": 1047.5,
+      "generated_to_visible_ms": 500.0,
+      "post_to_visible_ms": 469.0
+    },
+    {
+      "batch_end": 9505000,
+      "observed_seconds": 1060.297,
+      "generated_to_visible_ms": 609.0,
+      "post_to_visible_ms": 516.0
+    },
+    {
+      "batch_end": 9605000,
+      "observed_seconds": 1073.328,
+      "generated_to_visible_ms": 500.0,
+      "post_to_visible_ms": 453.0
+    },
+    {
+      "batch_end": 9705000,
+      "observed_seconds": 1086.422,
+      "generated_to_visible_ms": 469.0,
+      "post_to_visible_ms": 406.0
+    },
+    {
+      "batch_end": 9805000,
+      "observed_seconds": 1099.547,
+      "generated_to_visible_ms": 516.0,
+      "post_to_visible_ms": 469.0
+    },
+    {
+      "batch_end": 9905000,
+      "observed_seconds": 1111.531,
+      "generated_to_visible_ms": 468.0,
+      "post_to_visible_ms": 406.0
+    },
+    {
+      "batch_end": 10005000,
+      "observed_seconds": 1123.844,
+      "generated_to_visible_ms": 484.0,
+      "post_to_visible_ms": 391.0
+    },
+    {
+      "batch_end": 10105000,
+      "observed_seconds": 1136.36,
+      "generated_to_visible_ms": 610.0,
+      "post_to_visible_ms": 485.0
+    },
+    {
+      "batch_end": 10205000,
+      "observed_seconds": 1149.125,
+      "generated_to_visible_ms": 531.0,
+      "post_to_visible_ms": 453.0
+    },
+    {
+      "batch_end": 10305000,
+      "observed_seconds": 1161.344,
+      "generated_to_visible_ms": 563.0,
+      "post_to_visible_ms": 469.0
+    },
+    {
+      "batch_end": 10405000,
+      "observed_seconds": 1173.578,
+      "generated_to_visible_ms": 547.0,
+      "post_to_visible_ms": 437.0
+    },
+    {
+      "batch_end": 10505000,
+      "observed_seconds": 1187.406,
+      "generated_to_visible_ms": 609.0,
+      "post_to_visible_ms": 515.0
+    },
+    {
+      "batch_end": 10605000,
+      "observed_seconds": 1200.125,
+      "generated_to_visible_ms": 562.0,
+      "post_to_visible_ms": 484.0
+    },
+    {
+      "batch_end": 10705000,
+      "observed_seconds": 1212.531,
+      "generated_to_visible_ms": 500.0,
+      "post_to_visible_ms": 421.0
+    },
+    {
+      "batch_end": 10805000,
+      "observed_seconds": 1225.266,
+      "generated_to_visible_ms": 563.0,
+      "post_to_visible_ms": 500.0
+    },
+    {
+      "batch_end": 10905000,
+      "observed_seconds": 1237.328,
+      "generated_to_visible_ms": 547.0,
+      "post_to_visible_ms": 453.0
+    },
+    {
+      "batch_end": 11005000,
+      "observed_seconds": 1249.813,
+      "generated_to_visible_ms": 563.0,
+      "post_to_visible_ms": 469.0
+    },
+    {
+      "batch_end": 11105000,
+      "observed_seconds": 1262.188,
+      "generated_to_visible_ms": 578.0,
+      "post_to_visible_ms": 500.0
+    },
+    {
+      "batch_end": 11205000,
+      "observed_seconds": 1274.313,
+      "generated_to_visible_ms": 532.0,
+      "post_to_visible_ms": 391.0
+    },
+    {
+      "batch_end": 11305000,
+      "observed_seconds": 1286.391,
+      "generated_to_visible_ms": 531.0,
+      "post_to_visible_ms": 438.0
+    },
+    {
+      "batch_end": 11405000,
+      "observed_seconds": 1298.375,
+      "generated_to_visible_ms": 547.0,
+      "post_to_visible_ms": 469.0
+    },
+    {
+      "batch_end": 11505000,
+      "observed_seconds": 1311.016,
+      "generated_to_visible_ms": 563.0,
+      "post_to_visible_ms": 500.0
+    },
+    {
+      "batch_end": 11605000,
+      "observed_seconds": 1323.094,
+      "generated_to_visible_ms": 578.0,
+      "post_to_visible_ms": 469.0
+    },
+    {
+      "batch_end": 11705000,
+      "observed_seconds": 1336.078,
+      "generated_to_visible_ms": 515.0,
+      "post_to_visible_ms": 422.0
+    },
+    {
+      "batch_end": 11805000,
+      "observed_seconds": 1348.75,
+      "generated_to_visible_ms": 578.0,
+      "post_to_visible_ms": 500.0
+    },
+    {
+      "batch_end": 11905000,
+      "observed_seconds": 1361.328,
+      "generated_to_visible_ms": 609.0,
+      "post_to_visible_ms": 500.0
+    },
+    {
+      "batch_end": 12005000,
+      "observed_seconds": 1374.016,
+      "generated_to_visible_ms": 531.0,
+      "post_to_visible_ms": 422.0
+    },
+    {
+      "batch_end": 12105000,
+      "observed_seconds": 1386.485,
+      "generated_to_visible_ms": 532.0,
+      "post_to_visible_ms": 438.0
+    },
+    {
+      "batch_end": 12205000,
+      "observed_seconds": 1399.828,
+      "generated_to_visible_ms": 625.0,
+      "post_to_visible_ms": 578.0
+    },
+    {
+      "batch_end": 12305000,
+      "observed_seconds": 1423.094,
+      "generated_to_visible_ms": 641.0,
+      "post_to_visible_ms": 547.0
+    },
+    {
+      "batch_end": 12405000,
+      "observed_seconds": 1441.141,
+      "generated_to_visible_ms": 797.0,
+      "post_to_visible_ms": 719.0
+    },
+    {
+      "batch_end": 12505000,
+      "observed_seconds": 1473.406,
+      "generated_to_visible_ms": 703.0,
+      "post_to_visible_ms": 625.0
+    },
+    {
+      "batch_end": 12605000,
+      "observed_seconds": 1518.813,
+      "generated_to_visible_ms": 672.0,
+      "post_to_visible_ms": 625.0
+    },
+    {
+      "batch_end": 12705000,
+      "observed_seconds": 1537.61,
+      "generated_to_visible_ms": 704.0,
+      "post_to_visible_ms": 594.0
+    },
+    {
+      "batch_end": 12805000,
+      "observed_seconds": 1556.781,
+      "generated_to_visible_ms": 828.0,
+      "post_to_visible_ms": 750.0
+    },
+    {
+      "batch_end": 12905000,
+      "observed_seconds": 1576.828,
+      "generated_to_visible_ms": 1547.0,
+      "post_to_visible_ms": 1453.0
+    },
+    {
+      "batch_end": 13005000,
+      "observed_seconds": 1597.078,
+      "generated_to_visible_ms": 1281.0,
+      "post_to_visible_ms": 1203.0
+    },
+    {
+      "batch_end": 13105000,
+      "observed_seconds": 1615.625,
+      "generated_to_visible_ms": 750.0,
+      "post_to_visible_ms": 656.0
+    },
+    {
+      "batch_end": 13205000,
+      "observed_seconds": 1635.453,
+      "generated_to_visible_ms": 1437.0,
+      "post_to_visible_ms": 1343.0
+    },
+    {
+      "batch_end": 13305000,
+      "observed_seconds": 1656.172,
+      "generated_to_visible_ms": 1937.0,
+      "post_to_visible_ms": 1844.0
+    },
+    {
+      "batch_end": 13405000,
+      "observed_seconds": 1680.86,
+      "generated_to_visible_ms": 1047.0,
+      "post_to_visible_ms": 954.0
+    },
+    {
+      "batch_end": 13505000,
+      "observed_seconds": 1700.844,
+      "generated_to_visible_ms": 719.0,
+      "post_to_visible_ms": 656.0
+    },
+    {
+      "batch_end": 13605000,
+      "observed_seconds": 1721.328,
+      "generated_to_visible_ms": 734.0,
+      "post_to_visible_ms": 640.0
+    },
+    {
+      "batch_end": 13705000,
+      "observed_seconds": 1740.5,
+      "generated_to_visible_ms": 656.0,
+      "post_to_visible_ms": 594.0
+    },
+    {
+      "batch_end": 13805000,
+      "observed_seconds": 1772.641,
+      "generated_to_visible_ms": 875.0,
+      "post_to_visible_ms": 781.0
+    },
+    {
+      "batch_end": 13905000,
+      "observed_seconds": 1796.969,
+      "generated_to_visible_ms": 688.0,
+      "post_to_visible_ms": 609.0
+    },
+    {
+      "batch_end": 14005000,
+      "observed_seconds": 1818.813,
+      "generated_to_visible_ms": 641.0,
+      "post_to_visible_ms": 563.0
+    },
+    {
+      "batch_end": 14105000,
+      "observed_seconds": 1838.406,
+      "generated_to_visible_ms": 640.0,
+      "post_to_visible_ms": 546.0
+    },
+    {
+      "batch_end": 14205000,
+      "observed_seconds": 1858.188,
+      "generated_to_visible_ms": 672.0,
+      "post_to_visible_ms": 594.0
+    },
+    {
+      "batch_end": 14305000,
+      "observed_seconds": 1878.297,
+      "generated_to_visible_ms": 609.0,
+      "post_to_visible_ms": 531.0
+    },
+    {
+      "batch_end": 14405000,
+      "observed_seconds": 1898.063,
+      "generated_to_visible_ms": 735.0,
+      "post_to_visible_ms": 625.0
+    },
+    {
+      "batch_end": 14505000,
+      "observed_seconds": 1918.985,
+      "generated_to_visible_ms": 750.0,
+      "post_to_visible_ms": 672.0
+    },
+    {
+      "batch_end": 14605000,
+      "observed_seconds": 1940.0,
+      "generated_to_visible_ms": 984.0,
+      "post_to_visible_ms": 906.0
+    },
+    {
+      "batch_end": 14705000,
+      "observed_seconds": 1960.891,
+      "generated_to_visible_ms": 953.0,
+      "post_to_visible_ms": 860.0
+    },
+    {
+      "batch_end": 14805000,
+      "observed_seconds": 1980.125,
+      "generated_to_visible_ms": 906.0,
+      "post_to_visible_ms": 812.0
+    },
+    {
+      "batch_end": 14905000,
+      "observed_seconds": 1997.094,
+      "generated_to_visible_ms": 734.0,
+      "post_to_visible_ms": 656.0
+    },
+    {
+      "batch_end": 15005000,
+      "observed_seconds": 2016.203,
+      "generated_to_visible_ms": 593.0,
+      "post_to_visible_ms": 531.0
+    },
+    {
+      "batch_end": 15105000,
+      "observed_seconds": 2036.969,
+      "generated_to_visible_ms": 641.0,
+      "post_to_visible_ms": 547.0
+    },
+    {
+      "batch_end": 15205000,
+      "observed_seconds": 2057.219,
+      "generated_to_visible_ms": 609.0,
+      "post_to_visible_ms": 531.0
+    },
+    {
+      "batch_end": 15305000,
+      "observed_seconds": 2077.11,
+      "generated_to_visible_ms": 532.0,
+      "post_to_visible_ms": 485.0
+    },
+    {
+      "batch_end": 15405000,
+      "observed_seconds": 2100.219,
+      "generated_to_visible_ms": 656.0,
+      "post_to_visible_ms": 531.0
+    },
+    {
+      "batch_end": 15505000,
+      "observed_seconds": 2125.438,
+      "generated_to_visible_ms": 641.0,
+      "post_to_visible_ms": 563.0
+    },
+    {
+      "batch_end": 15605000,
+      "observed_seconds": 2147.016,
+      "generated_to_visible_ms": 1641.0,
+      "post_to_visible_ms": 1563.0
+    },
+    {
+      "batch_end": 15705000,
+      "observed_seconds": 2168.766,
+      "generated_to_visible_ms": 578.0,
+      "post_to_visible_ms": 531.0
+    },
+    {
+      "batch_end": 15805000,
+      "observed_seconds": 2188.031,
+      "generated_to_visible_ms": 609.0,
+      "post_to_visible_ms": 531.0
+    },
+    {
+      "batch_end": 15905000,
+      "observed_seconds": 2210.281,
+      "generated_to_visible_ms": 593.0,
+      "post_to_visible_ms": 531.0
+    },
+    {
+      "batch_end": 16005000,
+      "observed_seconds": 2230.203,
+      "generated_to_visible_ms": 640.0,
+      "post_to_visible_ms": 562.0
+    },
+    {
+      "batch_end": 16105000,
+      "observed_seconds": 2250.141,
+      "generated_to_visible_ms": 641.0,
+      "post_to_visible_ms": 563.0
+    },
+    {
+      "batch_end": 16205000,
+      "observed_seconds": 2269.766,
+      "generated_to_visible_ms": 656.0,
+      "post_to_visible_ms": 594.0
+    },
+    {
+      "batch_end": 16305000,
+      "observed_seconds": 2292.188,
+      "generated_to_visible_ms": 797.0,
+      "post_to_visible_ms": 688.0
+    },
+    {
+      "batch_end": 16405000,
+      "observed_seconds": 2315.985,
+      "generated_to_visible_ms": 907.0,
+      "post_to_visible_ms": 829.0
+    },
+    {
+      "batch_end": 16505000,
+      "observed_seconds": 2345.031,
+      "generated_to_visible_ms": 1250.0,
+      "post_to_visible_ms": 1156.0
+    },
+    {
+      "batch_end": 16605000,
+      "observed_seconds": 2364.125,
+      "generated_to_visible_ms": 765.0,
+      "post_to_visible_ms": 719.0
+    },
+    {
+      "batch_end": 16705000,
+      "observed_seconds": 2400.953,
+      "generated_to_visible_ms": 750.0,
+      "post_to_visible_ms": 687.0
+    },
+    {
+      "batch_end": 16805000,
+      "observed_seconds": 2421.891,
+      "generated_to_visible_ms": 735.0,
+      "post_to_visible_ms": 688.0
+    },
+    {
+      "batch_end": 16905000,
+      "observed_seconds": 2520.891,
+      "generated_to_visible_ms": 12578.0,
+      "post_to_visible_ms": 12500.0
+    },
+    {
+      "batch_end": 17005000,
+      "observed_seconds": 2773.328,
+      "generated_to_visible_ms": 11172.0,
+      "post_to_visible_ms": 11125.0
+    },
+    {
+      "batch_end": 17105000,
+      "observed_seconds": 2992.672,
+      "generated_to_visible_ms": 10375.0,
+      "post_to_visible_ms": 10328.0
+    },
+    {
+      "batch_end": 17205000,
+      "observed_seconds": 3192.61,
+      "generated_to_visible_ms": 8797.0,
+      "post_to_visible_ms": 8750.0
+    },
+    {
+      "batch_end": 17305000,
+      "observed_seconds": 3394.906,
+      "generated_to_visible_ms": 9500.0,
+      "post_to_visible_ms": 9359.0
+    },
+    {
+      "batch_end": 17405000,
+      "observed_seconds": 3580.875,
+      "generated_to_visible_ms": 8359.0,
+      "post_to_visible_ms": 8219.0
+    },
+    {
+      "batch_end": 17505000,
+      "observed_seconds": 3858.141,
+      "generated_to_visible_ms": 1313.0,
+      "post_to_visible_ms": 1141.0
+    },
+    {
+      "batch_end": 17605000,
+      "observed_seconds": 3875.11,
+      "generated_to_visible_ms": 704.0,
+      "post_to_visible_ms": 547.0
+    },
+    {
+      "batch_end": 17705000,
+      "observed_seconds": 3891.953,
+      "generated_to_visible_ms": 687.0,
+      "post_to_visible_ms": 562.0
+    },
+    {
+      "batch_end": 17805000,
+      "observed_seconds": 3908.875,
+      "generated_to_visible_ms": 625.0,
+      "post_to_visible_ms": 484.0
+    },
+    {
+      "batch_end": 17905000,
+      "observed_seconds": 3925.594,
+      "generated_to_visible_ms": 641.0,
+      "post_to_visible_ms": 469.0
+    },
+    {
+      "batch_end": 18005000,
+      "observed_seconds": 3943.656,
+      "generated_to_visible_ms": 875.0,
+      "post_to_visible_ms": 781.0
+    },
+    {
+      "batch_end": 18105000,
+      "observed_seconds": 3965.141,
+      "generated_to_visible_ms": 1235.0,
+      "post_to_visible_ms": 1063.0
+    },
+    {
+      "batch_end": 18205000,
+      "observed_seconds": 3985.656,
+      "generated_to_visible_ms": 968.0,
+      "post_to_visible_ms": 781.0
+    },
+    {
+      "batch_end": 18305000,
+      "observed_seconds": 4005.047,
+      "generated_to_visible_ms": 719.0,
+      "post_to_visible_ms": 531.0
+    },
+    {
+      "batch_end": 18405000,
+      "observed_seconds": 4024.781,
+      "generated_to_visible_ms": 703.0,
+      "post_to_visible_ms": 609.0
+    },
+    {
+      "batch_end": 18505000,
+      "observed_seconds": 4044.438,
+      "generated_to_visible_ms": 813.0,
+      "post_to_visible_ms": 625.0
+    },
+    {
+      "batch_end": 18605000,
+      "observed_seconds": 4068.172,
+      "generated_to_visible_ms": 1281.0,
+      "post_to_visible_ms": 1094.0
+    },
+    {
+      "batch_end": 18705000,
+      "observed_seconds": 4101.844,
+      "generated_to_visible_ms": 1422.0,
+      "post_to_visible_ms": 1266.0
+    },
+    {
+      "batch_end": 18805000,
+      "observed_seconds": 4136.266,
+      "generated_to_visible_ms": 1422.0,
+      "post_to_visible_ms": 1281.0
+    },
+    {
+      "batch_end": 18905000,
+      "observed_seconds": 4172.078,
+      "generated_to_visible_ms": 1640.0,
+      "post_to_visible_ms": 1484.0
+    },
+    {
+      "batch_end": 19005000,
+      "observed_seconds": 4204.016,
+      "generated_to_visible_ms": 1344.0,
+      "post_to_visible_ms": 1203.0
+    },
+    {
+      "batch_end": 19105000,
+      "observed_seconds": 4235.797,
+      "generated_to_visible_ms": 2047.0,
+      "post_to_visible_ms": 1922.0
+    },
+    {
+      "batch_end": 19205000,
+      "observed_seconds": 4264.188,
+      "generated_to_visible_ms": 1438.0,
+      "post_to_visible_ms": 1328.0
+    },
+    {
+      "batch_end": 19305000,
+      "observed_seconds": 4292.61,
+      "generated_to_visible_ms": 1110.0,
+      "post_to_visible_ms": 922.0
+    },
+    {
+      "batch_end": 19405000,
+      "observed_seconds": 4316.781,
+      "generated_to_visible_ms": 968.0,
+      "post_to_visible_ms": 828.0
+    },
+    {
+      "batch_end": 19505000,
+      "observed_seconds": 4344.25,
+      "generated_to_visible_ms": 2781.0,
+      "post_to_visible_ms": 2578.0
+    },
+    {
+      "batch_end": 19605000,
+      "observed_seconds": 4374.094,
+      "generated_to_visible_ms": 1234.0,
+      "post_to_visible_ms": 1078.0
+    },
+    {
+      "batch_end": 19705000,
+      "observed_seconds": 4398.516,
+      "generated_to_visible_ms": 1469.0,
+      "post_to_visible_ms": 1297.0
+    },
+    {
+      "batch_end": 19805000,
+      "observed_seconds": 4510.188,
+      "generated_to_visible_ms": 735.0,
+      "post_to_visible_ms": 625.0
+    },
+    {
+      "batch_end": 19905000,
+      "observed_seconds": 4536.563,
+      "generated_to_visible_ms": 766.0,
+      "post_to_visible_ms": 625.0
+    }
+  ],
+  "observer_errors": [],
+  "error": null,
+  "success": false
+}

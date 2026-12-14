@@ -48,6 +48,11 @@ class ClickHouse:
     def publish(self, rows):
         groups={}
         for raw in rows:
+            # Kafka supplies UTF-8 bytes from the canonical JSON encoder.
+            # App events already match JSONEachRow when they carry no route key.
+            if isinstance(raw, bytes) and b'"_stream"' not in raw:
+                groups.setdefault('app_events', []).append(raw.decode())
+                continue
             event=json.loads(raw)
             stream=event.pop('_stream','app_events')
             if stream not in {'app_events','courier_positions','order_events','customer_activity','customer_orders'}:

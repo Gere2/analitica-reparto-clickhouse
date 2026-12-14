@@ -22,6 +22,8 @@ from uuid import UUID
 
 MAX_BATCH = 5000
 MAX_BODY = 5 * 1024 * 1024
+MAX_EVENT_BATCH = 25_000
+MAX_EVENT_BODY = 12 * 1024 * 1024
 ROOT = Path(__file__).resolve().parents[1]
 
 class OperationsReader:
@@ -70,8 +72,9 @@ class AnalyticsReader:
             return body
 
 class Publisher:
-    def __init__(self, store, ch):
+    def __init__(self, store, ch, batch_size=MAX_BATCH):
         self.store, self.ch = store, ch
+        self.batch_size = batch_size
         self.stop = threading.Event()
         self.error = None
         self.phase='idle'
@@ -83,7 +86,7 @@ class Publisher:
     def once(self):
         begin=time.monotonic()
         self.phase,self.phase_started='reading_queue',begin
-        rows = self.store.pending(MAX_BATCH)
+        rows = self.store.pending(self.batch_size)
         if not rows:
             self.phase='idle'
             return False
@@ -109,11 +112,12 @@ class Publisher:
                 self.store.count('publication_errors')
                 self.stop.wait(2)
 
-def make_handler(store, ch, publisher, simulator):
+def make_handler(store, ch, publisher, simulator, event_batch_size=MAX_BATCH):
     classroom = Classroom(store, simulator, ch)
     operations_reader = OperationsReader(ch)
     analytics_reader = AnalyticsReader(ch)
     benchmark_enabled = os.environ.get('ATLAS_ENABLE_ORDER_BENCHMARK') == '1'
+    event_body_size = MAX_EVENT_BODY if event_batch_size > MAX_BATCH else MAX_BODY
     class Handler(BaseHTTPRequestHandler):
         def send_json(self, data, status=200):
             raw = json.dumps(data, ensure_ascii=False).encode()
@@ -137,8 +141,9 @@ def make_handler(store, ch, publisher, simulator):
             self.connection.settimeout(15)
             try:
                 size = int(self.headers.get('Content-Length', '0'))
-                if not 0 < size <= MAX_BODY:
-                    return self.send_json({'error':'Body required, maximum 5 MiB'}, 413)
+                body_limit = event_body_size if route == '/api/events' else MAX_BODY
+                if not 0 < size <= body_limit:
+                    return self.send_json({'error':f'Body required, maximum {body_limit // 2**20} MiB'}, 413)
                 raw = self.rfile.read(size)
                 if len(raw) != size:
                     raise ValueError('Incomplete body')
@@ -177,8 +182,8 @@ def make_handler(store, ch, publisher, simulator):
                     events=[validate_operation(data['kind'],e) for e in data['events']]
                     result=store.accept(events)
                     return self.send_json(result,202 if result['accepted'] else 200)
-                if not isinstance(data, dict) or set(data) != {'events'} or not isinstance(data['events'], list) or not 1 <= len(data['events']) <= MAX_BATCH:
-                    raise ValueError('Send {events: [...]} with 1 to 5000 events.')
+                if not isinstance(data, dict) or set(data) != {'events'} or not isinstance(data['events'], list) or not 1 <= len(data['events']) <= event_batch_size:
+                    raise ValueError(f'Send {{events: [...]}} with 1 to {event_batch_size} events.')
                 events = [validate(e) for e in data['events']]
                 result = store.accept(events)
                 self.send_json(result, 202 if result['accepted'] else 200)
@@ -214,7 +219,8 @@ def make_handler(store, ch, publisher, simulator):
                 if parsed.path == '/api/status':
                     return self.send_json(dict(store.status(), publisher_error=publisher.error,
                         publisher_phase=publisher.phase,publisher_phase_seconds=round(time.monotonic()-publisher.phase_started,3),
-                        last_batch=publisher.last_batch,last_publish_seconds=publisher.last_publish_seconds))
+                        last_batch=publisher.last_batch,last_publish_seconds=publisher.last_publish_seconds,
+                        max_event_batch=event_batch_size,max_event_body_bytes=event_body_size))
                 if parsed.path=='/api/simulation':
                     return self.send_json(simulator.snapshot())
                 endpoint = parsed.path.removeprefix('/api/')
@@ -304,6 +310,9 @@ def make_handler(store, ch, publisher, simulator):
     return Handler
 
 def main():
+    event_batch_size = int(os.environ.get('ATLAS_EVENT_BATCH_SIZE', MAX_BATCH))
+    if not MAX_BATCH <= event_batch_size <= MAX_EVENT_BATCH:
+        raise ValueError(f'ATLAS_EVENT_BATCH_SIZE must be in {MAX_BATCH}..{MAX_EVENT_BATCH}')
     ch = ClickHouse()
     ch.init()
     seed_demo_catalog(ch)
@@ -312,9 +321,9 @@ def main():
                        os.environ.get('KAFKA_BOOTSTRAP_SERVERS', 'localhost:9092'),
                        int(os.environ.get('ATLAS_MAX_PENDING', '200000')),
                        topic=os.environ.get('ATLAS_KAFKA_TOPIC', TOPIC))
-    publisher = Publisher(store, ch)
+    publisher = Publisher(store, ch, batch_size=event_batch_size)
     simulator=Simulator(store)
-    server = ThreadingHTTPServer((os.environ.get('HOST','127.0.0.1'), int(os.environ.get('PORT','8001'))), make_handler(store,ch,publisher,simulator))
+    server = ThreadingHTTPServer((os.environ.get('HOST','127.0.0.1'), int(os.environ.get('PORT','8001'))), make_handler(store,ch,publisher,simulator,event_batch_size))
     server.daemon_threads = False
     publisher.thread.start()
     signal.signal(signal.SIGTERM, lambda *_: threading.Thread(target=server.shutdown, daemon=True).start())

@@ -22,8 +22,10 @@ def encode(obj):
     return json.dumps(obj, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode()
 
 
-def receipt(event):
-    return b'id/' + UUID(event['event_id']).bytes, hashlib.sha256(encode(event)).digest()
+def receipt(event, canonical=None):
+    if canonical is None:
+        canonical = encode(event)
+    return b'id/' + UUID(event['event_id']).bytes, hashlib.sha256(canonical).digest()
 
 
 def number(tx, key):
@@ -62,7 +64,16 @@ class KafkaStore:
         except KafkaException as exc:
             if exc.args[0].code() != KafkaError.TOPIC_ALREADY_EXISTS:
                 raise
-        info = self.admin.describe_topics(TopicCollection([topic]), request_timeout=10)[topic].result()
+        deadline = time.monotonic() + 15
+        while True:
+            try:
+                info = self.admin.describe_topics(TopicCollection([topic]), request_timeout=10)[topic].result()
+                break
+            except KafkaException as exc:
+                # The broker can acknowledge topic creation before its metadata is visible.
+                if exc.args[0].code() != KafkaError.UNKNOWN_TOPIC_OR_PART or time.monotonic() >= deadline:
+                    raise
+                time.sleep(.1)
         if [p.id for p in info.partitions] != [0]:
             raise RuntimeError('Atlas requires one ordered partition on ' + topic)
         identity = str(info.topic_id).encode()
@@ -157,7 +168,10 @@ class KafkaStore:
         return self.submit([(event, None) for event in events])
 
     def submit(self, items, previously_accepted=False):
-        prepared = [(event, at, *receipt(event)) for event, at in items]
+        prepared = []
+        for event, at in items:
+            canonical = encode(event)
+            prepared.append((canonical, at, *receipt(event, canonical)))
         with self.writer:
             try:
                 if self.producer is None:
@@ -171,17 +185,19 @@ class KafkaStore:
     def send_batch(self, prepared, previously_accepted):
         new = {}
         payload = []
-        now = datetime.now(timezone.utc).isoformat(timespec='milliseconds')
+        now = encode(datetime.now(timezone.utc).isoformat(timespec='milliseconds'))
         with self.db.begin() as tx:
             accepted = number(tx, b'stream_accepted')
-            for event, at, key, digest in prepared:
+            for canonical, at, key, digest in prepared:
                 prior = new.get(key) or tx.get(key)
                 if prior is not None:
                     if prior != digest:
                         raise Conflict('The same event_id has different content. Batch rejected.')
                     continue
                 new[key] = digest
-                payload.append(encode(dict(event, ingested_at=at or now)))
+                # The receipt stays byte-compatible with existing checkpoints.
+                # Append only the server field to the encoded JSON object.
+                payload.append(canonical[:-1] + b',"ingested_at":' + (encode(at) if at else now) + b'}')
         total = accepted + len(new)
         if new and not previously_accepted and total - self.published_total > self.max_pending:
             raise Full('Queue full. Retry the same batch later.')

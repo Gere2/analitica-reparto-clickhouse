@@ -24,7 +24,34 @@ python3 scripts/stream_benchmark.py --events 2000000 --batch 5000
 
 Open the dashboard at <http://127.0.0.1:8001/>. Check the accepted, published and pending **event** counts at <http://127.0.0.1:8001/api/status>. Kafka offsets count batch records and transaction markers. The producer and consumer communicate with the broker on the internal Compose network.
 
-The command creates a new run ID. It generates synthetic events with current timestamps, submits them through the normal HTTP API, and periodically queries ClickHouse for a specific event from the current batch. Each visibility measurement includes generation, HTTP, Kafka, ClickHouse and polling. The final SQL query counts physical rows and distinct IDs for this run. The reported rate divides the total events by the elapsed time through that final verification. Use `--rate 5000` to pace the generator. The JSON report is written to `data/atlas/stream-<run-id>.json`.
+The command creates a new run ID and submits current-timestamp synthetic events through the normal HTTP API. The report times generation and encoding separately. HTTP acknowledgement includes Kafka commit and the receipt checkpoint. Independent SQL probes time visibility from each sampled HTTP send while subsequent batches continue. The end-to-end rate includes generation, submission, backlog drain and a final exact check of physical rows and distinct IDs. Use `--rate 5000` to pace the generator and `--workers 2` to overlap two HTTP batches. The JSON report defaults to `data/atlas/stream-<run-id>.json`. Set `--output` to choose another path.
+
+### Measuring 20 million events in 15 minutes
+
+The target needs about **22,222 events/s end to end**. Run on a local Atlas installation with Kafka, an empty queue, other generators paused and enough disk for the Kafka history, receipt index and ClickHouse data. The December Windows run used roughly 12.3 GiB of host free space during loading.
+
+```bash
+python3 scripts/stream_benchmark.py --events 20000000 --batch 5000 --workers 2 --output data/atlas/stream-20m-15min.json
+```
+
+Use `python` on Windows. The report sets `target_20m_in_15min_met` only when all 20 million distinct IDs are verified within 900 seconds, the publisher backlog is zero and the physical row count also equals 20 million. The benchmark accepts HTTP 200 on an identical retry and sends the same payload again after a transport failure. Each run uses fresh event IDs. These are synthetic app events. The order benchmark below measures the mixed checkout workload separately.
+
+To compare larger requests on an isolated installation, set `ATLAS_EVENT_BATCH_SIZE` before restarting Atlas with Compose. The default is 5,000. Values up to 25,000 also raise the `/api/events` HTTP body limit to 12 MiB. Keep the 5,000-event setting for the first 20-million-event attempt.
+
+### December throughput measurements
+
+The 20-million-event Windows baseline took 4,781.485 seconds. The publisher had zero pending events at 388 of 389 progress checks. That points to admission as the throughput limit in that run. On the Mac, the instrumented 120,000-event disk trial averaged 92 ms per batch in the serialized admission section. The Kafka transaction commit averaged 13 ms, LMDB write commit averaged 31 ms, and the ClickHouse insert averaged 29 ms. The latter runs in the publisher alongside admission.
+
+Atlas now reuses the canonical event JSON when it sends a Kafka record. For app events, the ClickHouse publisher passes the queued JSON lines through without parsing and encoding them again. The receipt digest and transaction acknowledgement are preserved.
+
+| Apple M1 trial | Events | End-to-end events/s | HTTP ack p95 | SQL visibility p95 |
+|---|---:|---:|---:|---:|
+| Main, disk volumes, 5,000 per batch, two HTTP workers | 80,000 | 23,227 | 464 ms | 537 ms |
+| Optimized, disk volumes, 5,000 per batch, two HTTP workers | 80,000 | 27,935 | 524 ms | 550 ms |
+| Optimized, disk volumes, 5,000 per batch, two HTTP workers, instrumented | 240,000 | 28,232 | 502 ms | 844 ms |
+| Optimized, memory-backed storage, 5,000 per batch, two HTTP workers | 1,000,000 | 37,833 | 293 ms | 353 ms |
+
+The matched disk trials improved throughput by 20.3%. The 240,000-event disk test finished in 8.501 seconds, and the memory-backed million-event test in 26.432 seconds. Exact SQL checks found zero physical duplicates, and both runs drained to zero pending. The 10,000- and 20,000-event requests had lower throughput in the disk trials. The 20-million-event deadline still needs a timed run with the optimized version on a host with enough space for the retained data. [Trial results and per-stage profile](../benchmarks/kafka/ingestion-speed-2026-12-13.json)
 
 ### Benchmark synthetic purchases
 
