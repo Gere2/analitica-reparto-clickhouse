@@ -16,10 +16,11 @@ from atlas.store import Conflict, Full, Unavailable
 
 TOPIC = 'atlas.events.v1'
 MAX_BYTES = 16 * 1024 * 1024
+_CANONICAL_JSON = json.JSONEncoder(sort_keys=True, separators=(',', ':'), ensure_ascii=False)
 
 
 def encode(obj):
-    return json.dumps(obj, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode()
+    return _CANONICAL_JSON.encode(obj).encode()
 
 
 def receipt(event, canonical=None):

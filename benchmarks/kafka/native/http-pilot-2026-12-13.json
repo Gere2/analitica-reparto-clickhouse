@@ -1,0 +1,375 @@
+{
+  "scope": "Exploratory A/B on the optimized Atlas working tree. One trial per setup in the listed order. Includes generator startup, all HTTP submissions, drain and an exact SQL count over all run IDs. APIs share a broker and ClickHouse, each with a separate topic and receipt index. Synthetic runs are disjoint. No retry across writers.",
+  "storage": "tmpfs for Kafka, LMDB and ClickHouse",
+  "machine": "Apple M1, 8 GiB. OrbStack, 8 virtual CPUs and 1.93 GiB RAM.",
+  "base_commit": "0dfd5eb7c4c013ba937d136ee9f639aff3dc0d83",
+  "files": {
+    "atlas/clickhouse.py": "0a1b507041c62eb0250668cd76edf78116c634daf7dc3eddcbb8ed43b5de2966",
+    "atlas/kafka_store.py": "acefd9cd9d82cfa264f1e12e2e3c9da811c3528bf6b2b6f7e9c235674ee706c1",
+    "atlas/server.py": "633211bad3fea87eaa357b74e5faa5141dd819023c88a252eaa0667b2bd2af4f",
+    "compose.yaml": "d17d6a3ce501e1c960f47f65d8a7502ef185c8abb8b190551efb116ac154b671",
+    "scripts/stream_benchmark.py": "c0c059ded95a41503136932ee8eed98ab5981e17ee897f03a48bb47f6e53ad41"
+  },
+  "sql": "SELECT count() AS physical, uniqExact(event_id) AS distinct_ids FROM delivery_atlas.app_events WHERE simulation_run_id IN (<all run UUIDs for that trial>)",
+  "one_writer": {
+    "seconds": 5.291,
+    "events_per_second": 22680.3,
+    "counts": {
+      "physical": 120000,
+      "distinct_ids": 120000
+    },
+    "runs": [
+      {
+        "run_id": "1079f607-898f-430c-b535-77e33d1ad017",
+        "checked_at": "2026-12-13T22:53:03.941561+00:00",
+        "transport": "kafka",
+        "source_kind": "synthetic",
+        "events": 120000,
+        "batch": 5000,
+        "workers": 2,
+        "target_events_per_second": 0,
+        "http_accepted": 120000,
+        "http_duplicates": 0,
+        "http_retries": 0,
+        "physical": 120000,
+        "distinct_ids": 120000,
+        "physical_duplicate_rows": 0,
+        "submission_seconds": 4.978,
+        "submitted_events_per_second": 24108.1,
+        "end_to_end_seconds": 5.061,
+        "events_per_second": 23708.9,
+        "generation_and_encoding": {
+          "samples": 24,
+          "p50_ms": 43.6,
+          "p95_ms": 65.4,
+          "max_ms": 116.1
+        },
+        "latency_post_to_kafka_ack": {
+          "samples": 24,
+          "p50_ms": 276.2,
+          "p95_ms": 903.8,
+          "max_ms": 997.6
+        },
+        "latency_post_to_visible": {
+          "samples": 12,
+          "p50_ms": 334.4,
+          "p95_ms": 1085.0,
+          "max_ms": 1085.0
+        },
+        "visibility_probe_ms": [
+          757.9,
+          542.5,
+          368.8,
+          1085.0,
+          486.1,
+          326.0,
+          252.0,
+          334.4,
+          265.6,
+          366.8,
+          301.5,
+          272.8
+        ],
+        "visibility_probe_p95_ms": 1085.0,
+        "visible_samples_during_submission": 11,
+        "progress": [
+          {
+            "seconds": 1.036,
+            "acknowledged": 15000,
+            "publisher_checkpoint": 10000,
+            "pending": 10000,
+            "last_publish_seconds": 0.136
+          },
+          {
+            "seconds": 1.444,
+            "acknowledged": 30000,
+            "publisher_checkpoint": 25000,
+            "pending": 5000,
+            "last_publish_seconds": 0.289
+          },
+          {
+            "seconds": 2.894,
+            "acknowledged": 45000,
+            "publisher_checkpoint": 40000,
+            "pending": 5000,
+            "last_publish_seconds": 0.249
+          },
+          {
+            "seconds": 3.381,
+            "acknowledged": 60000,
+            "publisher_checkpoint": 60000,
+            "pending": 0,
+            "last_publish_seconds": 0.093
+          },
+          {
+            "seconds": 3.718,
+            "acknowledged": 75000,
+            "publisher_checkpoint": 70000,
+            "pending": 5000,
+            "last_publish_seconds": 0.202
+          },
+          {
+            "seconds": 4.257,
+            "acknowledged": 90000,
+            "publisher_checkpoint": 85000,
+            "pending": 5000,
+            "last_publish_seconds": 0.036
+          },
+          {
+            "seconds": 4.672,
+            "acknowledged": 105000,
+            "publisher_checkpoint": 100000,
+            "pending": 5000,
+            "last_publish_seconds": 0.107
+          }
+        ],
+        "final_status": {
+          "duplicates": 0,
+          "requests": 24,
+          "transport": "kafka",
+          "topic": "atlas.scale.api.a",
+          "accepted": 120000,
+          "published": 120000,
+          "pending": 0,
+          "max_pending": 200000,
+          "publisher_error": null,
+          "publisher_phase": "reading_queue",
+          "publisher_phase_seconds": 0.006,
+          "last_batch": 5000,
+          "last_publish_seconds": 0.041,
+          "max_event_batch": 5000,
+          "max_event_body_bytes": 5242880
+        },
+        "target_20m_in_15min_met": false
+      }
+    ]
+  },
+  "two_writers": {
+    "seconds": 3.117,
+    "events_per_second": 38498.8,
+    "counts": {
+      "physical": 120000,
+      "distinct_ids": 120000
+    },
+    "runs": [
+      {
+        "run_id": "9ace8868-7088-4750-9f3b-c0ec924e6d13",
+        "checked_at": "2026-12-13T22:53:07.104068+00:00",
+        "transport": "kafka",
+        "source_kind": "synthetic",
+        "events": 60000,
+        "batch": 5000,
+        "workers": 1,
+        "target_events_per_second": 0,
+        "http_accepted": 60000,
+        "http_duplicates": 0,
+        "http_retries": 0,
+        "physical": 60000,
+        "distinct_ids": 60000,
+        "physical_duplicate_rows": 0,
+        "submission_seconds": 2.759,
+        "submitted_events_per_second": 21746.6,
+        "end_to_end_seconds": 2.947,
+        "events_per_second": 20360.1,
+        "generation_and_encoding": {
+          "samples": 12,
+          "p50_ms": 42.6,
+          "p95_ms": 61.0,
+          "max_ms": 61.0
+        },
+        "latency_post_to_kafka_ack": {
+          "samples": 12,
+          "p50_ms": 169.7,
+          "p95_ms": 288.4,
+          "max_ms": 288.4
+        },
+        "latency_post_to_visible": {
+          "samples": 12,
+          "p50_ms": 229.0,
+          "p95_ms": 373.9,
+          "max_ms": 373.9
+        },
+        "visibility_probe_ms": [
+          229.0,
+          250.2,
+          240.4,
+          220.3,
+          373.9,
+          297.2,
+          216.1,
+          250.2,
+          245.8,
+          212.1,
+          203.5,
+          197.7
+        ],
+        "visibility_probe_p95_ms": 373.9,
+        "visible_samples_during_submission": 11,
+        "progress": [
+          {
+            "seconds": 0.448,
+            "acknowledged": 10000,
+            "publisher_checkpoint": 5000,
+            "pending": 5000,
+            "last_publish_seconds": 0.204
+          },
+          {
+            "seconds": 0.907,
+            "acknowledged": 20000,
+            "publisher_checkpoint": 15000,
+            "pending": 5000,
+            "last_publish_seconds": 0.211
+          },
+          {
+            "seconds": 1.503,
+            "acknowledged": 30000,
+            "publisher_checkpoint": 25000,
+            "pending": 5000,
+            "last_publish_seconds": 0.318
+          },
+          {
+            "seconds": 1.934,
+            "acknowledged": 40000,
+            "publisher_checkpoint": 35000,
+            "pending": 5000,
+            "last_publish_seconds": 0.178
+          },
+          {
+            "seconds": 2.352,
+            "acknowledged": 50000,
+            "publisher_checkpoint": 45000,
+            "pending": 5000,
+            "last_publish_seconds": 0.195
+          }
+        ],
+        "final_status": {
+          "duplicates": 0,
+          "requests": 36,
+          "transport": "kafka",
+          "topic": "atlas.scale.api.a",
+          "accepted": 180000,
+          "published": 180000,
+          "pending": 0,
+          "max_pending": 200000,
+          "publisher_error": null,
+          "publisher_phase": "reading_queue",
+          "publisher_phase_seconds": 0.008,
+          "last_batch": 5000,
+          "last_publish_seconds": 0.19,
+          "max_event_batch": 5000,
+          "max_event_body_bytes": 5242880
+        },
+        "target_20m_in_15min_met": false
+      },
+      {
+        "run_id": "3be04b45-79a6-47f7-8fdd-653e8d0486f7",
+        "checked_at": "2026-12-13T22:53:06.861176+00:00",
+        "transport": "kafka",
+        "source_kind": "synthetic",
+        "events": 60000,
+        "batch": 5000,
+        "workers": 1,
+        "target_events_per_second": 0,
+        "http_accepted": 60000,
+        "http_duplicates": 0,
+        "http_retries": 0,
+        "physical": 60000,
+        "distinct_ids": 60000,
+        "physical_duplicate_rows": 0,
+        "submission_seconds": 2.597,
+        "submitted_events_per_second": 23100.2,
+        "end_to_end_seconds": 2.702,
+        "events_per_second": 22208.5,
+        "generation_and_encoding": {
+          "samples": 12,
+          "p50_ms": 43.8,
+          "p95_ms": 71.6,
+          "max_ms": 71.6
+        },
+        "latency_post_to_kafka_ack": {
+          "samples": 12,
+          "p50_ms": 156.9,
+          "p95_ms": 253.9,
+          "max_ms": 253.9
+        },
+        "latency_post_to_visible": {
+          "samples": 12,
+          "p50_ms": 220.7,
+          "p95_ms": 314.0,
+          "max_ms": 314.0
+        },
+        "visibility_probe_ms": [
+          293.8,
+          279.0,
+          237.1,
+          210.3,
+          238.2,
+          314.0,
+          208.5,
+          220.7,
+          218.4,
+          278.6,
+          204.7,
+          200.7
+        ],
+        "visibility_probe_p95_ms": 314.0,
+        "visible_samples_during_submission": 11,
+        "progress": [
+          {
+            "seconds": 0.405,
+            "acknowledged": 10000,
+            "publisher_checkpoint": 5000,
+            "pending": 5000,
+            "last_publish_seconds": 0.124
+          },
+          {
+            "seconds": 0.836,
+            "acknowledged": 20000,
+            "publisher_checkpoint": 15000,
+            "pending": 5000,
+            "last_publish_seconds": 0.182
+          },
+          {
+            "seconds": 1.377,
+            "acknowledged": 30000,
+            "publisher_checkpoint": 25000,
+            "pending": 5000,
+            "last_publish_seconds": 0.19
+          },
+          {
+            "seconds": 1.767,
+            "acknowledged": 40000,
+            "publisher_checkpoint": 35000,
+            "pending": 5000,
+            "last_publish_seconds": 0.169
+          },
+          {
+            "seconds": 2.219,
+            "acknowledged": 50000,
+            "publisher_checkpoint": 45000,
+            "pending": 5000,
+            "last_publish_seconds": 0.179
+          }
+        ],
+        "final_status": {
+          "duplicates": 0,
+          "requests": 12,
+          "transport": "kafka",
+          "topic": "atlas.scale.api.b",
+          "accepted": 60000,
+          "published": 60000,
+          "pending": 0,
+          "max_pending": 200000,
+          "publisher_error": null,
+          "publisher_phase": "idle",
+          "publisher_phase_seconds": 0.028,
+          "last_batch": 5000,
+          "last_publish_seconds": 0.157,
+          "max_event_batch": 5000,
+          "max_event_body_bytes": 5242880
+        },
+        "target_20m_in_15min_met": false
+      }
+    ]
+  }
+}

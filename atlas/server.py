@@ -11,7 +11,7 @@ from urllib.parse import parse_qs, urlparse
 
 from atlas.classroom import Classroom
 from atlas.clickhouse import ClickHouse
-from atlas.contract import validate, KINDS, ACTIONS
+from atlas.contract import validate_batch, KINDS, ACTIONS
 from atlas.store import Conflict, Full, Unavailable
 from atlas.operations import validate_operation
 from atlas.simulation import Simulator
@@ -34,15 +34,15 @@ class OperationsReader:
         self.lock = threading.Lock()
         self.cache = {}
 
-    def get(self, run):
+    def get(self, run, *, checkpoint=None):
         # Keep the lock through the read: waiting viewers reuse its completed
         # snapshot instead of starting another group of ClickHouse queries.
         with self.lock:
             cached = self.cache.get(run)
-            if cached and time.monotonic() - cached[0] < self.ttl:
+            if cached and cached[2] == checkpoint and time.monotonic() - cached[0] < self.ttl:
                 return cached[1]
             body = self.ch.operations(run)
-            self.cache[run] = (time.monotonic(), body)
+            self.cache[run] = (time.monotonic(), body, checkpoint)
             while len(self.cache) > 8:
                 del self.cache[next(iter(self.cache))]
             return body
@@ -184,7 +184,7 @@ def make_handler(store, ch, publisher, simulator, event_batch_size=MAX_BATCH):
                     return self.send_json(result,202 if result['accepted'] else 200)
                 if not isinstance(data, dict) or set(data) != {'events'} or not isinstance(data['events'], list) or not 1 <= len(data['events']) <= event_batch_size:
                     raise ValueError(f'Send {{events: [...]}} with 1 to {event_batch_size} events.')
-                events = [validate(e) for e in data['events']]
+                events = validate_batch(data['events'])
                 result = store.accept(events)
                 self.send_json(result, 202 if result['accepted'] else 200)
             except Conflict as error:
@@ -240,7 +240,8 @@ def make_handler(store, ch, publisher, simulator, event_batch_size=MAX_BATCH):
                     allowed={'run_id'} if parsed.path=='/api/operations' else {'run_id','courier_id'}
                     if set(filters)-allowed or any(len(v)!=1 for v in filters.values()):
                         raise ValueError('Unknown or repeated filter.')
-                    run=filters.get('run_id',[simulator.snapshot().get('run_id')])[0]
+                    simulation = simulator.snapshot()
+                    run = filters.get('run_id', [simulation.get('run_id')])[0]
                     if not run:
                         return self.send_json({'couriers':[],'orders':[],'metrics':{},'positions_by_5s':[],
                             'run_id':None,'source_kind':'synthetic','snapshot_at':None})
@@ -248,7 +249,13 @@ def make_handler(store, ch, publisher, simulator, event_batch_size=MAX_BATCH):
                     if parsed.path=='/api/track':
                         courier=str(UUID(filters.get('courier_id',[''])[0]))
                         return self.send_json({'run_id':run,'courier_id':courier,'rows':ch.history(run,courier)})
-                    return self.send_json(operations_reader.get(run))
+                    # A paused trace changes once. Refresh on publication, never on a
+                    # producer receipt. Keep the shared TTL for high-volume fleets.
+                    checkpoint = None
+                    if (run == simulation.get('run_id') and simulation.get('fleet') == 1
+                            and simulation.get('running') is False):
+                        checkpoint = getattr(store, 'published_total', None)
+                    return self.send_json(operations_reader.get(run, checkpoint=checkpoint))
                 if parsed.path=='/api/catalog':
                     if not ch.query('EXISTS TABLE delivery.glovo_products')[0]['result']:
                         return self.send_json({'rows':[],'meaning':'Glovo catalog not loaded on this computer. The simulation does not need it.'})

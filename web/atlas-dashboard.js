@@ -4,6 +4,13 @@ const fmt=new Intl.NumberFormat('en-GB');
 const money=value=>new Intl.NumberFormat('en-IE',{style:'currency',currency:'EUR'}).format(Number(value||0)/100);
 const escapeHTML=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clock=value=>value?new Date(value.replace(' ','T')+'Z').toLocaleTimeString('en-GB'): '—';
+function gpsTime(value){
+  if(!value)return '—';
+  // The SQL view supplies UTC without a suffix. ISO inputs can include an offset.
+  const source=value.replace(' ','T');
+  const stamp=new Date(/(Z|[+-]\d\d:\d\d)$/.test(source)?source:source+'Z');
+  return Number.isNaN(stamp.getTime())?'—':stamp.toISOString().replace('T',' ').replace('Z',' UTC');
+}
 const states={created:'Created',preparing:'Preparing',picked_up:'Picked up',en_route:'On the way',delivered:'Delivered',cancelled:'Cancelled'};
 let selected='',lastData=null,lastSimulation={},refreshTimer=null,fetching=false,controlling=false,manualEvent=null;
 let navigationFetching=false,navigationAt=0,navigationOrigin='';
@@ -54,7 +61,7 @@ function renderMap(data){
     ...(order?.customer_id?[['Customer',customer?.customer_label||order.customer_id.slice(0,8)],['Session',order.session_id.slice(0,8)],['Purchase click',order.checkout_event_id.slice(0,8)]]:[]),
     ['Latitude',Number(row.latitude).toFixed(6)],['Longitude',Number(row.longitude).toFixed(6)],
     ['Simulated speed',`${Number(row.speed_kmh).toFixed(1)} km/h`],['Simulated accuracy',`${row.accuracy_m} m`],
-    ['Event time',clock(row.event_time)],['Age',`${age.toFixed(1)} s`],
+    ['Event time',gpsTime(row.event_time)],['Age',`${age.toFixed(1)} s`],
     ['Until received by API',`${Math.max(0,Number(row.receipt_delay_ms))} ms`]]
     .map(([key,value])=>`<dt>${escapeHTML(key)}</dt><dd>${escapeHTML(value)}</dd>`).join('');
   fleetMap.update(data,selected,order);
@@ -119,17 +126,43 @@ async function loadNavigation(force=false){
   catch(error){$('navigation-count').textContent=`Browsing query failed: ${error.message}. It will be retried.`;}
   finally{navigationFetching=false;}
 }
+const traceRun=new URLSearchParams(location.search).get('trace');
+let lastPublished=null,lastFullPoll=0;
+function watchingTrace(){
+  return !readOnly && view==='simulated' && Boolean(traceRun) &&
+    lastSimulation.run_id===traceRun && lastSimulation.fleet===1 && lastSimulation.running===false;
+}
 async function poll(){
   if(fetching||document.hidden)return;fetching=true;
+  let delay=2000;
   try{
+    // Between full refreshes the local rehearsal only checks the cheap receipt
+    // counter. Read that counter first so a racing GPS publication isn't missed.
+    let queue;
+    if(watchingTrace() && Date.now()-lastFullPoll<2000){
+      queue=await request('/api/status');
+      if(!queue.publisher_error && queue.published===lastPublished && !queue.pending){
+        delay=250;
+        return;
+      }
+    }
     lastSimulation=await request('/api/simulation');buttons();
-    const [data,queue]=await Promise.all([request('/api/operations'),request('/api/status')]);
+    let data;
+    if(watchingTrace()){
+      if(!queue)queue=await request('/api/status');
+      data=await request('/api/operations');
+    }else{
+      [data,queue]=await Promise.all([request('/api/operations'),request('/api/status')]);
+    }
     renderOperations(data);$('pending').textContent=fmt.format(queue.pending);loadNavigation();
+    lastPublished=queue.published;
+    lastFullPoll=Date.now();
+    if(watchingTrace() && data.run_id===traceRun)delay=250;
     const state=lastSimulation.error?`Simulation stopped: ${lastSimulation.error}`:lastSimulation.running?`Simulation running · ${lastSimulation.fleet} couriers · requested interval: ${lastSimulation.interval_seconds} s`:'Simulation stopped; the history is kept';
     $('status').textContent=`${state}. Last query: ${new Date().toLocaleTimeString('en-GB')}${lastSimulation.run_id?` · run ${lastSimulation.run_id.slice(0,8)}`:''}.`;
     showError(queue.publisher_error?`Publishing is retrying: ${queue.publisher_error}. Accepted events stay in the queue.`:lastSimulation.error||(lastSimulation.traffic_state==='error'?'The traffic simulator stopped because of an error. Check the queue and restart the run.':'')||(lastSimulation.agent_state==='error'?'Decisions stopped after three errors. Check Ollama and restart the run; deliveries already created keep progressing.':''));
   }catch(error){showError(`Could not refresh: ${error.message}. The previous data is kept and it will be retried.`);$('freshness').textContent='Query failed · previous positions';}
-  finally{fetching=false;clearTimeout(refreshTimer);refreshTimer=setTimeout(poll,2000);}
+  finally{fetching=false;clearTimeout(refreshTimer);refreshTimer=setTimeout(poll,delay);}
 }
 async function control(action){
   controlling=true;buttons();

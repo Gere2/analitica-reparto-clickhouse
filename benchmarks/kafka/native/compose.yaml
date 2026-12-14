@@ -1,0 +1,59 @@
+# Ephemeral benchmark only. No published ports or persistent volumes.
+services:
+  clickhouse:
+    image: clickhouse/clickhouse-server:25.8
+    environment:
+      CLICKHOUSE_DB: lab
+      CLICKHOUSE_USER: demo
+      CLICKHOUSE_PASSWORD: demo
+    tmpfs:
+      - /var/lib/clickhouse:size=740m
+      - /var/log/clickhouse-server:size=32m
+    volumes:
+      - ${ATLAS_ROOT:-../../..}/clickhouse-config.xml:/etc/clickhouse-server/config.d/bd2.xml:ro
+      - ./lab.xml:/etc/clickhouse-server/config.d/lab.xml:ro
+    healthcheck:
+      test: ["CMD", "clickhouse-client", "--user", "demo", "--password", "demo", "--query", "SELECT 1"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+  kafka:
+    image: apache/kafka:4.2.0
+    environment:
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: INTERNAL://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_OFFSETS_TOPIC_NUM_PARTITIONS: 4
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_LOG_RETENTION_CHECK_INTERVAL_MS: 1000
+      KAFKA_LOG_SEGMENT_DELETE_DELAY_MS: 1000
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_HEAP_OPTS: -Xms128m -Xmx224m -XX:ActiveProcessorCount=2
+    tmpfs:
+      - /var/lib/kafka/data:size=256m,mode=1777
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/9092'"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  load:
+    profiles: [benchmark]
+    image: ${ATLAS_BENCH_IMAGE:-bd2-kafka-atlas:latest}
+    build:
+      context: ${ATLAS_ROOT:-../../..}
+      dockerfile: Dockerfile.atlas
+    volumes:
+      - ${ATLAS_ROOT:-../../..}/scripts:/workspace/scripts:ro
+      - ${ATLAS_ROOT:-../../..}/atlas:/workspace/atlas:ro
+      - ./run.py:/workspace/run.py:ro
+    environment:
+      CLICKHOUSE_URL: http://clickhouse:8123/
+    entrypoint: ["python", "-u", "/workspace/run.py"]

@@ -1,0 +1,114 @@
+{
+  "event": {
+    "schema_version": 1,
+    "event_id": "5bdfe56a-5f6a-57df-97aa-4a6832a70a3f",
+    "session_id": "9042510f-3323-5e61-952c-07c65a6b01fc",
+    "event_time": "2026-12-14T09:21:26.053+00:00",
+    "event_type": "search",
+    "section": "search",
+    "city_id": "madrid",
+    "restaurant_id": null,
+    "product_id": null,
+    "source": "atlas-generator",
+    "source_kind": "synthetic",
+    "simulation_run_id": "83f73a39-d413-45a8-b147-5cc94563cc0a"
+  },
+  "run_id": "02cc2515-fc28-4d32-9e15-0798482e9cc6",
+  "first": [
+    202,
+    {
+      "received": 1,
+      "accepted": 1,
+      "duplicates": 0,
+      "state": "queued"
+    }
+  ],
+  "before": {
+    "at_utc": "2026-12-14T09:21:26.099473+00:00",
+    "identical_retry": [
+      200,
+      {
+        "received": 1,
+        "accepted": 0,
+        "duplicates": 1,
+        "state": "already_accepted"
+      }
+    ],
+    "mixed_conflict": [
+      409,
+      {
+        "error": "The same event_id has different content. Batch rejected."
+      }
+    ],
+    "status": {
+      "conflicts": 1,
+      "duplicates": 1,
+      "requests": 402,
+      "transport": "kafka",
+      "topic": "atlas.http.disk.lab",
+      "accepted": 2000001,
+      "published": 2000001,
+      "pending": 0,
+      "max_pending": 200000,
+      "publisher_error": null,
+      "publisher_phase": "reading_queue",
+      "publisher_phase_seconds": 0.007,
+      "last_batch": 1,
+      "last_publish_seconds": 0.117,
+      "max_event_batch": 5000,
+      "max_event_body_bytes": 5242880
+    },
+    "control": {
+      "physical": 1,
+      "distinct_ids": 1
+    },
+    "load": {
+      "physical": 2000000,
+      "distinct_ids": 2000000
+    }
+  },
+  "after": {
+    "at_utc": "2026-12-14T09:21:39.491732+00:00",
+    "identical_retry": [
+      200,
+      {
+        "received": 1,
+        "accepted": 0,
+        "duplicates": 1,
+        "state": "already_accepted"
+      }
+    ],
+    "mixed_conflict": [
+      409,
+      {
+        "error": "The same event_id has different content. Batch rejected."
+      }
+    ],
+    "status": {
+      "conflicts": 2,
+      "duplicates": 2,
+      "requests": 403,
+      "transport": "kafka",
+      "topic": "atlas.http.disk.lab",
+      "accepted": 2000001,
+      "published": 2000001,
+      "pending": 0,
+      "max_pending": 200000,
+      "publisher_error": null,
+      "publisher_phase": "reading_queue",
+      "publisher_phase_seconds": 0.006,
+      "last_batch": 0,
+      "last_publish_seconds": null,
+      "max_event_batch": 5000,
+      "max_event_body_bytes": 5242880
+    },
+    "control": {
+      "physical": 1,
+      "distinct_ids": 1
+    },
+    "load": {
+      "physical": 2000000,
+      "distinct_ids": 2000000
+    }
+  }
+}

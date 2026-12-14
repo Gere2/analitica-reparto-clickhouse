@@ -2,14 +2,14 @@ services:
   clickhouse:
     image: clickhouse/clickhouse-server:25.8
     restart: unless-stopped
-    container_name: bd2-clickhouse
+    container_name: ${ATLAS_CLICKHOUSE_CONTAINER:-bd2-clickhouse}
     environment:
       CLICKHOUSE_DB: delivery
       CLICKHOUSE_USER: demo
       CLICKHOUSE_PASSWORD: demo
       CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
     ports:
-      - "127.0.0.1:8124:8123"
+      - "127.0.0.1:${ATLAS_CLICKHOUSE_PORT:-8124}:8123"
     volumes:
       - clickhouse_data:/var/lib/clickhouse
       - ./clickhouse-config.xml:/etc/clickhouse-server/config.d/bd2.xml:ro
@@ -70,7 +70,7 @@ services:
       ATLAS_OLLAMA_URL: http://ollama:11434
       ATLAS_OLLAMA_MODEL: qwen3:0.6b
     ports:
-      - "127.0.0.1:8001:8001"
+      - "127.0.0.1:${ATLAS_HTTP_PORT:-8001}:8001"
     volumes:
       - atlas_queue:/state
     depends_on:

@@ -7,6 +7,7 @@ import json
 import math
 import sys
 import time
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.request import Request, urlopen
@@ -15,7 +16,7 @@ from uuid import uuid4
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from atlas.clickhouse import ClickHouse
-from scripts.atlas import call, event
+from scripts.atlas import call, event_batch
 
 MAX_BATCH = 25_000
 COUNT_QUERY = """SELECT count() AS physical, uniqExact(event_id) AS distinct_ids
@@ -53,6 +54,17 @@ def observe(ch, run, row, sent_at):
     return sent_at, time.monotonic()
 
 
+def live_batch(offset, count, run, now, id_factory=None):
+    rows = list(event_batch(offset, count, run, now, 42,
+                            event_time=now.isoformat(timespec='milliseconds')))
+    # Keep the original synthetic workload intact. Only the live experiment
+    # replaces IDs, once before serialization, never inside the retry loop.
+    if id_factory is not None:
+        for row in rows:
+            row['event_id'] = str(id_factory())
+    return rows
+
+
 def submit(url, payload, expected, observe_batch):
     request = Request(url.rstrip('/') + '/api/events', data=payload,
                       headers={'Content-Type': 'application/json'})
@@ -81,8 +93,15 @@ def main():
     parser.add_argument('--rate', type=int, default=0, help='Target events/s, 0 for maximum')
     parser.add_argument('--url', default='http://127.0.0.1:8001')
     parser.add_argument('--workers', type=int, default=1, help='Maximum concurrent HTTP batches, 1–8')
+    parser.add_argument('--event-ids', choices=('uuid5', 'uuid7'), default='uuid5',
+                        help='Keep deterministic IDs or try time-ordered live IDs (Python 3.14+)')
     parser.add_argument('--output', type=Path, help='Write the JSON report at this path')
     args = parser.parse_args()
+    id_factory = None
+    if args.event_ids == 'uuid7':
+        if not hasattr(uuid, 'uuid7'):
+            parser.error('--event-ids uuid7 requires Python 3.14 or newer on the client')
+        id_factory = uuid.uuid7
     if args.events < 1 or not 1 <= args.batch <= MAX_BATCH or args.rate < 0 or not 1 <= args.workers <= 8:
         parser.error(f'events must be positive, batch 1..{MAX_BATCH}, rate nonnegative, workers 1..8')
     before = call(args.url, '/api/status')
@@ -130,9 +149,7 @@ def main():
                 collect(requests.popleft())
             generation_start = time.monotonic()
             now = datetime.now(timezone.utc)
-            at = now.isoformat(timespec='milliseconds')
-            rows = [event(i, run, now, 42, event_time=at) for i in
-                    range(offset, min(offset + args.batch, args.events))]
+            rows = live_batch(offset, min(args.batch, args.events - offset), run, now, id_factory)
             payload = json.dumps({'events': rows}, separators=(',', ':')).encode()
             generation_times.append(time.monotonic() - generation_start)
             observe_batch = None
@@ -169,6 +186,7 @@ def main():
     physical_duplicates = counts['physical'] - counts['distinct_ids']
     result = dict(run_id=str(run), checked_at=datetime.now(timezone.utc).isoformat(),
                   transport='kafka', source_kind='synthetic', events=args.events, batch=args.batch,
+                  event_ids=args.event_ids, client_python=sys.version.split()[0],
                   workers=args.workers, target_events_per_second=args.rate, http_accepted=accepted,
                   http_duplicates=duplicates, http_retries=retries, **counts,
                   physical_duplicate_rows=physical_duplicates, submission_seconds=round(submitted, 3),
