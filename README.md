@@ -6,9 +6,9 @@ Delivery Atlas is a fictional food-delivery platform whose analytical events are
 
 ## Presentation
 
-Use [the approved 14-slide HTML](presentaciones/final-2026-11-11/Delivery-Atlas.html), its [matching English script](presentaciones/final-2026-11-11/SCRIPT-EN.md) and the [four-speaker route](docs/PRESENTATION.md). Download/extract and open the HTML in a browser; GitHub displays its source. The presentation has embedded static resources and works offline. Live data and map tiles require their own running services/network.
+Use the **[Project II PDF](presentaciones/final-2026-12-13/Delivery-Atlas-Presentation.pdf)** for the 15-minute talk. Slides 1–12 cover the project and pages 13–15 contain the English script. The [interactive slides](presentaciones/final-2026-12-13/Delivery-Atlas.html), [speaker script](presentaciones/final-2026-12-13/SCRIPT-EN.md) and [timed route](docs/PRESENTATION.md) follow the same order. Open the downloaded HTML offline. The live demo requires a running backend.
 
-The first ten slides retain the prepared checkpoint; four appended slides describe the GPS experiment and future work. The HTML, figures, script and speaking allocation remain unchanged. [Technical clarifications](docs/DEFENCE-NOTES-EN.md) explain current terminology and evidence alongside that retained wording.
+[Project II as delivered](https://github.com/Gere2/analitica-reparto-clickhouse/tree/0e96db1faaf6d7670f241ab6a0cdab23fb9e274f) preserves the 126 files in the 13 December package, including the original project README. The current branch adds the UTC check and faster map refresh. The November Project I material remains available under [earlier deliveries](docs/FINAL-DELIVERY.md).
 
 ## Start a small local installation
 
@@ -29,8 +29,13 @@ Updating an existing host requires the pause, queue-drain, export and volume-pre
 Start the Atlas profile above and run the following from the repository root. The generator timestamps synthetic events as it sends them, samples their visibility during the run and verifies distinct IDs in ClickHouse. The report includes the measured rate and end-to-end elapsed time.
 
 ```bash
-python3 scripts/stream_benchmark.py --events 2000000 --batch 5000
+python3 scripts/stream_benchmark.py --events 60000 --batch 5000 --workers 2 --rate 3000 --output data/atlas/canvas-smoke.json
+python3 scripts/trace_gps_event.py
 ```
+
+For the trace, stop the simulator first and wait for an empty queue. Open the printed link, verify the baseline and press Enter. Match the courier, coordinates and UTC time including milliseconds. The [demo guide](docs/DEMO-GUIDE.md#trace-one-gps-update) explains the 202 and 200 receipts. Use the load generator's run ID for the [three SQL checks](sql/project_ii_demo.sql).
+
+The [20-million-event HTTP run](benchmarks/kafka/live-20m-2026-12-13.json) reached visibility in 79 min 41 s. The [direct Kafka experiment](benchmarks/kafka/native/README.md) verified 20 million synthetic events in 129.514 s using a separate table and bypassing HTTP admission. The 15-minute goal for the full Atlas API still needs a measured run. These figures count app events, including five actions per complete synthetic session.
 
 The [local run on 29 November](benchmarks/kafka/live-2m-2026-11-29.json) verified 2,000,000 distinct events in 188.458 seconds (10,612 events/s). Kafka retains each validated batch. Atlas acknowledges the HTTP request after the Kafka transaction commits. The ClickHouse consumer commits its offset after all destination tables accept the batch. See the [streaming architecture, migration and recovery checks](docs/KAFKA.md).
 
@@ -52,7 +57,7 @@ Atlas simulation and manual actions retain explicit provenance. Local AI contrib
 
 [The host record dated 15 November](docs/HOST-STATUS-2026-11-15.md) reports Anuar's 21 verified exports with **37,310,637 rows**, and **23,978,916 GPS positions** in ClickHouse. All 21 [committed manifests and their run log](docs/SIMULATION-RUNS.md) are included. The [inventory](docs/INVENTORY-2026-11-15.md) has 37,310,669 logical event rows in ClickHouse, including 32 browsing events without a run ID that are outside the run archives. Neither inventory total is the timed benchmark's corpus.
 
-The [GPS comparison](docs/GPS-BENCHMARK.md) uses **4,371,300 positions and 150 couriers** in a separate 2-CPU/2-GiB lab. With two concurrent readers, history client p95 is **1,625–1,969 ms**, compared with **266–281 ms** for prepared state. The received campaign has 2,400 successful measured requests and complete server-log joins. This is a comparison of two designs inside ClickHouse under a one-second target; cross-database measurements and view-maintenance costs remain future work.
+The [GPS comparison](docs/GPS-BENCHMARK.md) uses **4,371,300 positions and 150 couriers** in a separate 2-CPU/2-GiB lab. With two concurrent readers, history client p95 is **1,625–1,969 ms**, compared with **266–281 ms** for prepared state. The received campaign has 2,400 successful measured requests and complete server-log joins. This campaign compared two designs inside ClickHouse under a one-second target. A [separate comparison with PostgreSQL](benchmarks/gps/CROSS-DATABASE.md) covers warm latest-position reads and hourly counts on one million GPS points. The cost of maintaining the views under load remains unmeasured.
 
 ## Documentation and delivery
 

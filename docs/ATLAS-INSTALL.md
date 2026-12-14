@@ -36,6 +36,20 @@ cd analitica-reparto-clickhouse
 
 Every command below runs from this folder.
 
+### Optional second installation
+
+For a separate rehearsal on a machine that already has a stopped `bd2-clickhouse` container or occupied ports, select a new Compose project and different loopback ports. This example starts a clean lab with its own volumes. Use the original project and original volumes for any host upgrade.
+
+```bash
+export ATLAS_CLICKHOUSE_CONTAINER=atlas-rehearsal-ch ATLAS_CLICKHOUSE_PORT=18154 ATLAS_HTTP_PORT=18054
+export CLICKHOUSE_URL=http://127.0.0.1:18154/
+docker compose -p atlas-rehearsal -f compose.yaml --profile atlas up -d --build --wait
+python3 scripts/trace_gps_event.py --url http://127.0.0.1:18054
+docker compose -p atlas-rehearsal -f compose.yaml --profile atlas stop
+```
+
+Use a fresh shell for the default commands below. Legacy importers that run `docker exec bd2-clickhouse` still target the original installation.
+
 ## 2. Start ClickHouse and Atlas
 
 Open Docker Desktop and wait until it says the engine is running. Then:

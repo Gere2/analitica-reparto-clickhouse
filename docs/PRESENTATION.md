@@ -1,45 +1,29 @@
-# Delivery Atlas: presentation for rehearsal
+# Delivery Atlas final presentation
 
-Current version: **11 November 2026, 14 English slides and English notes, four speakers**. This is the branded web version sent to Anuar for rehearsal. It retains the prepared ten-slide checkpoint, then appends four experiments. The older 16-slide proposal is [archived](PRESENTATION-OUTLINE-2026-10-27.md); its numbering and three-person allocation do not apply.
+The 15-minute presentation follows one simulated GPS update from Kafka to ClickHouse and onto the map. The opening explains the project's origins in one minute. Yago presents batches and the team closes with the measured PostgreSQL comparison.
 
-[Open/download the presentation](../presentaciones/final-2026-11-11/Delivery-Atlas.html) · [Speaking script](../presentaciones/final-2026-11-11/SCRIPT-EN.md) · [Live demo guide](DEMO-GUIDE.md)
+[Team PDF with slides 1–12 and script on pages 13–15](../presentaciones/final-2026-12-13/Delivery-Atlas-Presentation.pdf) · [Open the interactive slides](../presentaciones/final-2026-12-13/Delivery-Atlas.html) · [English script](../presentaciones/final-2026-12-13/SCRIPT-EN.md) · [Live demo guide](DEMO-GUIDE.md)
 
-Download or clone the repository and open the HTML in a browser. GitHub's file page shows source; the HTML itself is self-contained, with embedded fonts and images, and works offline. The live application is separate.
+Use the PDF that opens with “Follow one GPS event from Kafka to the map”. Older 14-slide attachments have a different speaking order. Open the self-contained HTML in a browser. Use arrows to advance, **N** for notes, **O** for the slide index and **F** for fullscreen.
 
-| Slide | Topic | Speaker | Target |
-|---:|---|---|---|
-| 1 | Delivery Atlas | Echenique | 0:30 |
-| 2 | A delivery app never stops writing, and the business wants answers now | Echenique | 0:30 |
-| 3 | An open-source, column-oriented database built for analytics | Echenique | 1:00 |
-| 4 | To sum amounts by status, read 2 columns, not 5 | Juanro | 1:30 |
-| 5 | Delivery Atlas: how data reaches the dashboard | Anuar | 1:30 |
-| 6 | One ClickHouse, three kinds of data, never mixed | Anuar | 1:00 |
-| 7 | 50 couriers on real Madrid streets | Geremi | 1:15 |
-| 8 | Switch the view: AI agents, then real data | Geremi | 1:15 |
-| 9 | Status and next steps before 15 November | Juanro | 1:30 |
-| 10 | Thank you. Questions? | Echenique | 0:15 |
-| 11 | One GPS dataset. Two ways to get the same positions. | Anuar | 1:00 |
-| 12 | At two readers, history misses our 1-second target | Juanro | 1:10 |
-| 13 | The answer is the same. The amount of work changes. | Anuar | 1:10 |
-| 14 | Next: compare databases on the same frozen corpus | Echenique | 1:00 |
+| Clock | Slides | Speaker | Subject |
+|---|---:|---|---|
+| 0:00–0:15 | 1 | Yago | Introduce the event we will follow |
+| 0:15–1:00 | 2 | Geremi | Public data, the mixed workload and the SQLite outbox |
+| 1:00–2:15 | 3 | Anuar | The Kafka, ClickHouse and dashboard checkpoints |
+| 2:15–4:50 | 4–5 | Yago | Batches of 5,000, two requests in flight and measured throughput |
+| 4:50–6:35 | 6 | Geremi | Live trace, send a GPS update and retry the same payload |
+| 6:35–7:30 | 7 | Geremi | Show the same courier, new point and event time on the map |
+| 7:30–8:20 | 7 | Juanro | Explain the exact ClickHouse count after the live demo |
+| 8:20–9:30 | 8 | Juanro | MergeTree history and prepared courier state |
+| 9:30–10:30 | 9 | Anuar | The verified 20-million-event run and the 15-minute target |
+| 10:30–11:25 | 10 | Anuar | Same-data database comparison |
+| 11:25–12:30 | 11 | Juanro | PostgreSQL for latest-position reads |
+| 12:30–13:45 | 12 | Yago | ClickHouse for historical aggregation, then closing |
+| 13:45–15:00 | — | Team | Margin for transitions throughout the talk |
 
-Prepared timings total **14:35**, before extra questions or optional dashboard detours. Rehearse the full route with a clock on Anuar's computer.
+## Evidence
 
-## Speaking and demo route
-
-- Echenique: 1, 2, 3, 10 and 14.
-- Juanro: 4, 9 and 12.
-- Anuar: 5, 6, 11 and 13.
-- Geremi: 7 and 8.
-
-The map and view switches belong to **slides 7–8**. Slide 10 closes the retained checkpoint; continue to 11–14 for the experiment appendix. Slide 14 describes the planned cross-database comparison; it is not a live operations/CRUD slide. The demo guide budgets Customer Journey/Performance after slide 8 and the required scratch-table CRUD after slide 14 within the 20-minute slot, without changing the prepared slide content or notes. Extra demonstrations belong to Q&A if time is short.
-
-Controls: arrows/Space advance a build; Shift+arrow changes slide; N opens notes; O opens the full-title index; P hides/restores controls; F requests fullscreen; Escape closes an overlay or restores controls. Reduced-motion preferences are respected. There is no automatic advance or idle animation.
-
-## Evidence boundaries
-
-The first ten slides retain the checkpoint's original dated figures and script. They describe a 100-customer, 50-courier run; do not silently substitute today's accumulated inventory. The appendix uses the frozen 4,371,300-position GPS run with 150 couriers, not every row in the server's five tables.
-
-The GPS p95 values are client times from three repetitions of 200 requests per design and reader count; the 1-second line is the experiment's target, not a universal ClickHouse limit. Server duration and query memory are separate metrics. The raw ZIP is linked from [GPS-BENCHMARK.md](GPS-BENCHMARK.md). PostgreSQL/DuckDB results, ingestion cost and replicated availability are not claimed.
-
-Criteo and Glovo are the public datasets available on Anuar's host. OTTO, REES46 and Ele.me are optional legacy explorers and are not required for this rehearsal. The shared website is read-only; simulation controls, checkout, SQL and CRUD stay on the host. Never project credentials.
+- [Trace command and rehearsal](DEMO-GUIDE.md#trace-one-gps-update) follow one event ID through Kafka and ClickHouse, then match the coordinates and UTC timestamp on the dashboard for the same courier.
+- The [full run](../benchmarks/kafka/live-20m-2026-12-13.json) reached 20 million synthetic app events in 79:41 with 20 million distinct IDs and zero pending. The Windows report kept a failed receipt check after retries. Its HTTP counts include 19,980,000 newly accepted events and 20,000 already seen. The SQL count verifies the stored IDs. The [optimized local disk run](../benchmarks/kafka/ingestion-speed-2026-12-13.json) reached 28,232 events/s over 240,000 events. The full 15-minute target requires about 22,222 events/s and a separate timed verification.
+- The [head-to-head GPS tests](../benchmarks/gps/CROSS-DATABASE.md) used the same million positions. With two readers, PostgreSQL served the latest-position query faster, and ClickHouse served the count by hour and courier faster. The tests measured reads.

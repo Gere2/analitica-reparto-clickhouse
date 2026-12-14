@@ -91,6 +91,9 @@ class RunnerTests(unittest.TestCase):
         args=gps.parse_args(['--run-id',str(uuid4()),'--expected-rows','10','--expected-couriers','2','--label','test'])
         original={'corpus':{'rows':'10','couriers':'2','fingerprint':'a'},'disks':[{'free_space':10*gps.GIB}]}
         gps.validate_snapshot(original,None,args)
+        self.assertEqual(args.min_free_gib, 5)
+        with self.assertRaises(gps.BenchmarkError):
+            gps.validate_snapshot({**original, 'disks': [{'free_space': 5 * gps.GIB - 1}]}, None, args)
         changed={**original,'corpus':{**original['corpus'],'fingerprint':'b'}}
         with self.assertRaises(gps.BenchmarkError):gps.validate_snapshot(changed,original,args)
         with self.assertRaises(gps.BenchmarkError):gps.validate_snapshot({**original,'disks':[{'free_space':1}]},None,args)

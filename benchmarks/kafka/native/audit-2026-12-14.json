@@ -1,0 +1,133 @@
+{
+  "run_id": "7c7f0698-5be8-48a9-b42c-e839bcef69df",
+  "timing": "Additional post-run checks on the live temporary table. Excluded from the stopwatch. The duplicate control is read-only.",
+  "raw_sha256": "0f15bc6f2afd5c04a3f41c92de13b99246b49051aba14755806bd6b7590a0898",
+  "checks": {
+    "independent.json": {
+      "sql": "SELECT count() AS total, countIf(source_kind='synthetic') AS synthetic,\n      countIf(simulation_run_id=toUUID('7c7f0698-5be8-48a9-b42c-e839bcef69df')) AS run_rows,\n      countIf(city_id='madrid') AS madrid, countIf(city_id='barcelona') AS barcelona,\n      countIf(city_id='valencia') AS valencia, min(event_time) AS oldest, max(event_time) AS latest\n  FROM lab.events SETTINGS max_threads=1 FORMAT JSON",
+      "result": {
+        "meta": [
+          {
+            "name": "total",
+            "type": "UInt64"
+          },
+          {
+            "name": "synthetic",
+            "type": "UInt64"
+          },
+          {
+            "name": "run_rows",
+            "type": "UInt64"
+          },
+          {
+            "name": "madrid",
+            "type": "UInt64"
+          },
+          {
+            "name": "barcelona",
+            "type": "UInt64"
+          },
+          {
+            "name": "valencia",
+            "type": "UInt64"
+          },
+          {
+            "name": "oldest",
+            "type": "DateTime64(3, 'UTC')"
+          },
+          {
+            "name": "latest",
+            "type": "DateTime64(3, 'UTC')"
+          }
+        ],
+        "data": [
+          {
+            "total": 20000000,
+            "synthetic": 20000000,
+            "run_rows": 20000000,
+            "madrid": 6666670,
+            "barcelona": 6666665,
+            "valencia": 6666665,
+            "oldest": "2026-12-13 23:01:33.992",
+            "latest": "2026-12-13 23:04:47.607"
+          }
+        ],
+        "rows": 1,
+        "statistics": {
+          "elapsed": 0.523623666,
+          "rows_read": 20000000,
+          "bytes_read": 1133333325
+        }
+      }
+    },
+    "parts.json": {
+      "sql": "SELECT count() AS active_parts, sum(rows) AS stored_rows, sum(bytes_on_disk) AS compressed_bytes_with_metadata,\n  sum(data_uncompressed_bytes) AS uncompressed_column_bytes, any(engine) AS engine\n  FROM system.parts WHERE database='lab' AND table='events' AND active FORMAT JSON",
+      "result": {
+        "meta": [
+          {
+            "name": "active_parts",
+            "type": "UInt64"
+          },
+          {
+            "name": "stored_rows",
+            "type": "UInt64"
+          },
+          {
+            "name": "compressed_bytes_with_metadata",
+            "type": "UInt64"
+          },
+          {
+            "name": "uncompressed_column_bytes",
+            "type": "UInt64"
+          },
+          {
+            "name": "engine",
+            "type": "String"
+          }
+        ],
+        "data": [
+          {
+            "active_parts": 54,
+            "stored_rows": 20000000,
+            "compressed_bytes_with_metadata": 642205063,
+            "uncompressed_column_bytes": 3105333311,
+            "engine": "MergeTree"
+          }
+        ],
+        "rows": 1,
+        "statistics": {
+          "elapsed": 0.021930751,
+          "rows_read": 54,
+          "bytes_read": 3618
+        }
+      }
+    },
+    "duplicate-control.json": {
+      "sql": "WITH sample AS (SELECT min(event_id) AS event_id FROM lab.events)\n  SELECT count() AS physical, uniqExact(event_id) AS distinct_ids FROM\n  (SELECT event_id FROM sample UNION ALL SELECT event_id FROM sample)\n  SETTINGS max_threads=1 FORMAT JSON",
+      "result": {
+        "meta": [
+          {
+            "name": "physical",
+            "type": "UInt64"
+          },
+          {
+            "name": "distinct_ids",
+            "type": "UInt64"
+          }
+        ],
+        "data": [
+          {
+            "physical": 2,
+            "distinct_ids": 1
+          }
+        ],
+        "rows": 1,
+        "statistics": {
+          "elapsed": 0.598562917,
+          "rows_read": 40000000,
+          "bytes_read": 640000000
+        }
+      }
+    }
+  }
+}

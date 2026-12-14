@@ -1,0 +1,16 @@
+# Use with compose.yaml in a dedicated project. Only remove this lab's volumes.
+services:
+  clickhouse:
+    tmpfs: !reset []
+    volumes:
+      - lab_ch:/var/lib/clickhouse
+  kafka:
+    tmpfs: !reset []
+    volumes:
+      - lab_log:/var/lib/kafka/data
+  load:
+    environment:
+      ATLAS_LAB_STORAGE: disk
+volumes:
+  lab_ch:
+  lab_log:

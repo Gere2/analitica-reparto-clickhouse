@@ -19,18 +19,36 @@ def call(url, path, data=None):
     with urlopen(request, timeout=60) as response:
         return json.load(response)
 
-def event(i, run, start, seed, *, event_time=None):
-    session = i // 5
+def _session(run, session, seed):
     city = ('madrid','barcelona','valencia')[(session+seed)%3]
     restaurant = 'fictional-'+city+'-'+str((session+seed)%12)
+    return str(uuid5(run, f'session-{session}')), city, restaurant, str(run)
+
+
+def _action(i, run, start, event_time, context):
+    session_id, city, restaurant, run_id = context
     action = ('search','restaurant_opened','product_opened','cart_added','order_submitted')[i%5]
     return {'schema_version':1, 'event_id':str(uuid5(run, f'event-{i}')),
-            'session_id':str(uuid5(run, f'session-{session}')),
+            'session_id':session_id,
             'event_time':event_time or (start+timedelta(milliseconds=i)).isoformat(timespec='milliseconds'),
             'event_type':action, 'section':('search','restaurants','products','cart','checkout')[i%5],
             'city_id':city, 'restaurant_id':restaurant if action!='search' else None,
             'product_id':restaurant+'-product-1' if action in {'product_opened','cart_added'} else None,
-            'source':'atlas-generator', 'source_kind':'synthetic', 'simulation_run_id':str(run)}
+            'source':'atlas-generator', 'source_kind':'synthetic', 'simulation_run_id':run_id}
+
+
+def event(i, run, start, seed, *, event_time=None):
+    return _action(i, run, start, event_time, _session(run, i // 5, seed))
+
+
+def event_batch(first, count, run, start, seed, *, event_time=None):
+    """Reuse the session UUID across its five actions, including partial sessions."""
+    end = first + count
+    for session in range(first // 5, (end + 4) // 5):
+        context = _session(run, session, seed)
+        for i in range(max(first, session * 5), min(end, session * 5 + 5)):
+            yield _action(i, run, start, event_time, context)
+
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)

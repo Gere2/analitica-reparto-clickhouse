@@ -5,7 +5,7 @@ const {join}=require('node:path');
 const {webcrypto}=require('node:crypto');
 const vm=require('node:vm');
 
-function fixture(){
+function fixture({search='?view=ai',shared=true}={}){
   class Element{
     constructor(){this.options=[];this.dataset={};this.textContent='';this.innerHTML='';this.attrs={};}
     addEventListener(){}
@@ -15,14 +15,14 @@ function fixture(){
   const nodes=new Map(),node=id=>{if(!nodes.has(id))nodes.set(id,new Element());return nodes.get(id);};
   const urls=[],mapUpdates=[];
   const ctx=vm.createContext({crypto:webcrypto,console,URL,URLSearchParams,
-    location:{href:'https://atlas.example/?view=ai#tracking',search:'?view=ai'},
+    location:{href:'https://atlas.example/?view=ai#tracking',search},
     history:{replaceState:(_,__,url)=>urls.push(String(url))},
-    document:{getElementById:node,querySelector:selector=>selector.startsWith('meta')?{}:new Element(),querySelectorAll:()=>[]},
+    document:{getElementById:node,createElement:()=>new Element(),querySelector:selector=>selector.startsWith('meta')?(shared?{}:null):new Element(),querySelectorAll:()=>[]},
     window:{},mapUpdate:data=>mapUpdates.push(data.run_id)});
   const source=readFileSync(join(__dirname,'../web/atlas-dashboard.js'),'utf8');
   const bootstrap=source.indexOf('const fleetMap=new AtlasFleetMap');assert.ok(bootstrap>0);
   vm.runInContext(source.slice(0,bootstrap)+"\nconst fleetMap={update:mapUpdate,setHistory(){}};",ctx);
-  const app=vm.runInContext('({renderOperations,renderDatasets,setView,configure:(sim,next)=>{lastSimulation=sim;view=next;},cacheDatasets:()=>{datasetsAt=Date.now();}})',ctx);
+  const app=vm.runInContext('({renderOperations,renderDatasets,setView,gpsTime,watchingTrace,configure:(sim,next)=>{lastSimulation=sim;view=next;},cacheDatasets:()=>{datasetsAt=Date.now();}})',ctx);
   return {app,node,urls,mapUpdates};
 }
 const totals={orders:8,active:3,delivered:5,delivered_amount_minor:9000};
@@ -52,4 +52,32 @@ test('zero or missing Criteo control rates never produce Infinity or NaN in the 
   render([{treatment:0,users:1,visit_rate:0,conversion_rate:0},{treatment:1,users:1,visit_rate:.5,conversion_rate:.1}]);
   assert.doesNotMatch(node('criteo-body').innerHTML,/Infinity|NaN/);assert.match(node('criteo-body').innerHTML,/Observed difference/);
   render([{treatment:1,users:1,visit_rate:.5,conversion_rate:.1}]);assert.doesNotMatch(node('criteo-body').innerHTML,/Infinity|NaN/);
+});
+
+test('GPS details use UTC with milliseconds regardless of the browser zone',()=>{
+  const {app,node}=fixture();
+  const stamp='2026-12-14 09:45:23.881';
+  assert.equal(app.gpsTime('2026-12-14T10:45:23.881+01:00'),stamp+' UTC');
+  assert.equal(app.gpsTime(null),'—');
+  app.configure({run_id:'run',mode:'legacy'},'simulated');
+  app.renderOperations({...old,couriers:[{courier_id:'abcdef01',order_id:'00000000-0000',latitude:40.4,
+    longitude:-3.7,speed_kmh:14,accuracy_m:5,event_time:stamp,receipt_delay_ms:15}]});
+  assert.ok(node('courier-detail').innerHTML.includes(stamp+' UTC'));
+});
+test('only the local paused one-courier trace opts into fast status checks',()=>{
+  const sim={run_id:'demo',running:false,fleet:1};
+  const search='?trace=demo&view=simulated';
+  for(const [options,state,view,expected] of [
+    [{search,shared:false},sim,'simulated',true],
+    [{search,shared:true},sim,'simulated',false],
+    [{shared:false},sim,'simulated',false],
+    [{search,shared:false},{...sim,fleet:2},'simulated',false],
+    [{search,shared:false},{...sim,running:true},'simulated',false],
+    [{search,shared:false},{...sim,run_id:'other'},'simulated',false],
+    [{search,shared:false},sim,'real',false],
+  ]){
+    const {app}=fixture(options);
+    app.configure(state,view);
+    assert.equal(app.watchingTrace(),expected);
+  }
 });

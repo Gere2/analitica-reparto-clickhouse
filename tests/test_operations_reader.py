@@ -72,6 +72,25 @@ class OperationsReaderTests(unittest.TestCase):
             self.assertEqual(reader.get('other')['run_id'], 'other')
         self.assertEqual(ch.calls, 3)
 
+    def test_one_refresh_per_committed_checkpoint_inside_ttl(self):
+        class CH:
+            calls = 0
+
+            def operations(self, run):
+                self.calls += 1
+                return {'run_id': run, 'snapshot_at': self.calls}
+
+        ch = CH()
+        reader = OperationsReader(ch, ttl=30)
+        initial = reader.get('trace', checkpoint=12)
+        self.assertIs(reader.get('trace', checkpoint=12), initial)
+        regular = reader.get('fleet')
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            reads = list(pool.map(lambda _: reader.get('trace', checkpoint=13), range(6)))
+        self.assertTrue(all(result['snapshot_at'] == 3 for result in reads))
+        self.assertIs(reader.get('fleet'), regular)
+        self.assertEqual(ch.calls, 3)
+
     def test_failed_reads_are_retried_instead_of_serving_a_success_or_cached_error(self):
         class CH:
             calls = 0

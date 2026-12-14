@@ -1,28 +1,14 @@
 # Rehearsal and live demo guide
 
-Use the **14-slide web presentation dated 11 November**, [Delivery-Atlas.html](../presentaciones/final-2026-11-11/Delivery-Atlas.html), and its [English script](../presentaciones/final-2026-11-11/SCRIPT-EN.md). [PRESENTATION.md](PRESENTATION.md) has the exact four-speaker allocation and timings. The old 16-slide outline is archived; its slides 10–14 do not describe this version.
+Use the [December presentation](../presentaciones/final-2026-12-13/Delivery-Atlas.html) and its [English script](../presentaciones/final-2026-12-13/SCRIPT-EN.md). [PRESENTATION.md](PRESENTATION.md) has the four-speaker allocation and 15-minute timing.
 
 Install first with [ATLAS-INSTALL.md](ATLAS-INSTALL.md). Anuar's computer is the **host**: ClickHouse, API, queue, simulation and authenticated gateway run there. Vercel hosts the shared frontend and authenticated proxy. The Classroom extension adds one bounded checkout route; all other shared operations remain read-only. See [CLASSROOM-ACTIVATION.md](CLASSROOM-ACTIVATION.md) for its host setup. Rebuilding Vercel cannot add routes to an old API or gateway.
 
-## Which slide uses which screen
+## Presentation route
 
-| Slide | Speaker | Action | ClickHouse point |
-|---:|---|---|---|
-| 1–3 | Echenique | Slides | Workload, column storage and analytical SQL |
-| 4 | Juanro | Slides | Read selected columns, sorted parts and compression |
-| 5–6 | Anuar | Slides; use diagram focus if helpful | Queue → batch inserts → history and prepared states; separate data origins |
-| **7** | **Geremi** | Local dashboard and Madrid map | Latest courier state computed from inserted GPS history |
-| **8** | **Geremi** | AI agents, then downloaded Criteo/Glovo views | Validated AI actions; timed analytical queries on real public data |
-| 9 | Juanro | Slides | Retained checkpoint status and lessons |
-| 10 | Echenique | Slides | Retained checkpoint closing; continue to the appendix |
-| 11 | Anuar | Experiment setup slide | Frozen 4,371,300 GPS rows, 150 couriers, 2 CPU / 2 GiB lab |
-| 12 | Juanro | Received p95 plot | Same answers/load: history crosses the target at 2 readers; prepared state passes |
-| 13 | Anuar | Server work table | Rows read, server time and query memory; view-maintenance cost remains separate |
-| 14 | Echenique | Planned comparison slide | Common corpus and resource budget; no PostgreSQL/DuckDB timing claimed |
+The [rehearsal clock](PRESENTATION.md) puts Geremi at **0:15–1:00** for the project's origins and **4:50–7:30** for the continuous live demo on slides 6–7. Juanro explains the exact ClickHouse count after Geremi shows the map. The measured PostgreSQL comparison closes the talk. There is **1:15** of margin for transitions.
 
-The prepared slides and notes stay in English. Add Customer Journey/Performance and the scratch-table CRUD in the remaining presentation time, without replacing the rehearsed parts or renumbering slides. The map already belongs to the core script. [Technical clarifications](DEFENCE-NOTES-EN.md) accompany the unchanged script.
-
-**20-minute slot:** the prepared core totals 14:35. Budget about 2 minutes for Journey/Performance (Anuar, after slide 8), 1 minute for the required CRUD demonstration (Echenique, after slide 14), and 2:25 for transitions and delays. Time this complete route together. An extra mini-app order or additional SQL belongs to questions if time is short.
+The scale result on slide 9 comes from the earlier synthetic app-event run, which reached 20 million distinct IDs in 79:41. The stage demonstration traces a single GPS update. The [full benchmark command](KAFKA.md#measuring-20-million-events-in-15-minutes) is available for a separate timed run.
 
 ## One day before: update the host without losing its runs
 
@@ -65,52 +51,43 @@ Use the **existing checkout and Compose project serving the demo**. Another clon
    Wait for its health check. Preserve the existing token files; never print or email their values. If the Quick Tunnel is running, rebuilding the gateway alone need not replace its address. If the tunnel was stopped/recreated, start it, take its **current** HTTPS address from its logs and follow [SHARING-VERCEL.md](SHARING-VERCEL.md) to validate and publish that origin. A Vercel deployment being READY alone does not prove the host connection works.
 7. Check all three pages on the host: `/`, `/analytics.html`, `/delivery.html`. Check `/api/status`, `/api/journey`, `/api/performance`, and the read-only shared equivalents. A 404 means old API/gateway code; a 503 on the public site can mean the tunnel or host is unavailable. The public proxy rejects control writes; the Classroom extension permits only its bounded order checkout. [The dated host record](HOST-STATUS-2026-11-15.md) records the local update and the later validated public reconnection.
 8. Confirm Criteo and Glovo are loaded. OTTO, REES46 and Ele.me are not required on Anuar's host. Missing datasets must remain labelled missing; do not download large files during the talk.
-9. Rehearse all fourteen slides with a clock, on the host and actual projector/browser if available. Keep the original recorded captures as fallback and label them as recorded.
+9. Rehearse all twelve slides with a clock, on the host and actual projector/browser if available. Keep the original recorded captures as fallback and label them as recorded.
 
 The `WATCHDOG-PAUSE` flag stays present during rehearsal and benchmarks. A `.reserve-pending` marker means the reserve-triggered stop/export is incomplete and will be retried; keep Docker and the APIs available. Only clear maintenance flags after checking stopped runs, archive integrity, free disk and which generators should resume. A stale `.export-lock` is never removed automatically: confirm no exporter is running before removing that lock directory alone. Failed `.partial-*` directories are excluded from run reports.
 
 ## 30 minutes before
 
-1. Start Docker and the updated Atlas stack. Keep long-run producers and the watchdog paused.
-2. For the prepared 7–8 demonstration, start a fresh **hybrid run with 100 customers and 50 couriers**, with a 2-second tick if using the API. That matches the prepared narration. The old figures on slide 2 remain a dated checkpoint measurement; they are not today's live counters. If using another fleet size, state the actual value rather than claiming 50.
-3. Start near the rehearsal: the 3 AI customers have a 120-call budget and stop making model decisions after that budget. Traffic continues. Recorded model reasons can still be shown after the budget is spent; do not describe them as fresh model calls. Verify Ollama is available before speaking and coordinate the start with the host.
-4. Open these tabs:
-   - `http://127.0.0.1:8001/?view=simulated#tracking`
-   - `http://127.0.0.1:8001/analytics.html?panel=journey` (two-minute dashboard addition after slide 8)
-   - `http://127.0.0.1:8001/delivery.html` (optional order)
-   - `http://127.0.0.1:8124/play` (local SQL only)
-   - the offline 14-slide HTML presentation.
-5. Choose a courier/order that is already published in ClickHouse. Keep the recorded map/AI/dataset images ready. Keep the computer awake and plugged in.
+1. Start Docker and the local Atlas stack with Kafka and ClickHouse. Keep other producers and the watchdog paused and wait for pending events to drain.
+2. Open the offline presentation and a terminal on the Atlas host. The trace script uses the local ClickHouse connection settings already used by the benchmark.
+3. Rehearse the trace below. For the talk, prepare a fresh one-courier run and leave the script waiting at its Enter prompt.
 
-## Slide 7 — Geremi: Madrid map
+## Trace one GPS update
 
-1. Switch to the local dashboard's simulated view and tracking map.
-2. Point out that the couriers and orders are fictional. The street basemap is real; the recorded GPS path joins samples with straight lines and is **not street routing**.
-3. Select a courier. Show its order, customer and recorded GPS path, then the active/delivered/late totals.
-4. Explain that GPS history is append-only. The materialized view maintains partial `argMax` states; `courier_latest` merges them into the latest answer. A 150-courier result does not imply only 150 physical stored aggregate states.
-5. Return to the presentation and advance through its manual focus builds. If data is stale, show its age rather than implying invented movement.
+Run from the checkout on the demo host. On Windows use `python`.
 
-## Slide 8 — Geremi: AI and public datasets
+```bash
+python3 scripts/trace_gps_event.py
+```
 
-1. Switch to **AI agents**. Show the available decisions and reasons from the local model, noting the fixed budget. An empty AI view on a traffic-only run is expected.
-2. Switch to **Downloaded datasets**. Show **Criteo** and **Glovo**, which are loaded on the host.
-3. Show the SQL/read statistics if time permits. The Criteo grouping time is server query time, not browser latency. A Glovo catalog entry is an offered product, not an order. Keep real datasets separate from the fictional GPS and purchases.
-4. Return to the slides. Keep unrelated missing legacy explorers out of this short prepared route.
+1. The script starts a fresh one-courier run, waits for a position and pauses the simulator so the baseline stays visible. Open the map URL it prints. Keep the full URL. It opens the dashboard with `tour=off` and uses `trace` to identify the paused one-courier run. The new simulation becomes the run shown on that dashboard.
+2. On slide 6, Geremi points out the courier and its initial position, then presses Enter in the terminal. The script sends one synthetic GPS update to `/api/operations` and retries with the same event ID and content. Show HTTP 202 after Kafka commits and HTTP 200 on the retry.
+3. On slide 7, Geremi switches back to the map and points to the same courier, coordinates and UTC event time, including the date and milliseconds. Both screens use UTC. The dashboard refreshes automatically. If the demo stalls, Geremi uses the recorded coordinate pair on slide 7.
+4. At **7:30**, after Geremi shows the map, Juanro explains the exact ClickHouse count. The rehearsal returned one physical row and one distinct ID for the GPS event.
 
-## Slides 11–14 — experiment appendix
+The trace checks the run, city, courier, UTC timestamp and coordinates returned by the operations API. The SQL query verifies one physical row for that event ID and matches the stored time and position. The local trace checks the publication counter every 250 ms between ordinary two-second refreshes. When the publisher commits, the paused one-courier view refreshes even if its cached answer has time left. Other views keep their normal polling schedule. Avoid running a bulk load during the demo.
 
-Use the received frozen evidence, not a new stress run while the demo is generating data. [GPS-BENCHMARK.md](GPS-BENCHMARK.md) documents the separate port-18124 lab and commands. It does not use the production port or gateway.
+The isolated rehearsal used courier `08e7467c` and event `640ac6c9`. The map moved from **40.408387, −3.708129** to **40.411387, −3.705129**. The identical retry returned 200. The SQL result contained one physical row and one distinct ID, and the dashboard showed the same new coordinates.
 
-With one reader, history client p95 is 704–750 ms and prepared state 125 ms. With two readers, history is 1,625–1,969 ms and prepared state 266–281 ms. There are three 200-request repetitions per design/reader level: 2,400 measured requests, zero errors. The 1-second line is an experimental latency target, not an absolute ClickHouse capacity. Higher reader counts were not attempted after history crossed it.
+## Slides 10–12 — Database comparison
 
-Server time is a different measure: the one-reader history median is 560–562 ms and prepared state 6 ms. Explain the recorded rows read and CPU budget; query memory is not total container RAM. Do not claim that all current server rows were scanned by a query filtering a single run. The cost of maintaining views during ingestion and the cross-database comparison are separate experiments.
+Use the [recorded head-to-head tests](../benchmarks/gps/CROSS-DATABASE.md). The tests used the same one million GPS positions, and each engine had two CPUs and 1 GiB of RAM on the same Mac. PostgreSQL used a B-tree for latest positions. Both engines processed the history for the count grouped by hour and courier. The charts report client p95 at two concurrent readers.
 
 ## Dashboard and CRUD additions
 
 - **Customer Journey:** open `/analytics.html?panel=journey`, filter one run/cohort, expand its ClickHouse SQL and read statistics. Explain unique sessions, `FINAL` and ordered `windowFunnel` steps. Empty AI cohorts are valid for traffic-only runs.
-- **Performance:** in the two-minute dashboard addition, show metadata/query history rather than starting a benchmark under active generation. Open the performance panel, show engines/sort keys and `system.parts`, then query families from `system.query_log`. For **Compare fixed queries**, stop generators and wait for pending 0. Both answers must match before a ratio is shown. A general detail/aggregate comparison is not the separate GPS boundary experiment.
+- **Performance:** during questions, show metadata/query history rather than starting a benchmark under active generation. Open the performance panel, show engines/sort keys and `system.parts`, then query families from `system.query_log`. For **Compare fixed queries**, stop generators and wait for pending 0. Both answers must match before a ratio is shown. A general detail/aggregate comparison is not the separate GPS boundary experiment.
 - **One order:** on the host mini-app place an order while a customer simulation is active, then follow its ID on the dashboard. A 202 response means queued, not yet visible in ClickHouse. Switch to the prepared order after 15 seconds rather than waiting through a delivery.
-- **CRUD:** include the required one-minute `python3 scripts/crud_demo.py` example after slide 14. Its row changes use `delivery.demo_events`; it also temporarily stops merges on three existing large legacy tables and restarts them in `finally`. Rehearse outside the GPS benchmark, explain insert/read versus mutations, and keep credentials out of the projector. Slide 14 itself remains the planned comparison slide.
+- **CRUD:** keep the one-minute `python3 scripts/crud_demo.py` example available for questions. Its row changes use `delivery.demo_events`; it also temporarily stops merges on three existing large legacy tables and restarts them in `finally`. Rehearse outside the GPS benchmark, explain insert/read versus mutations, and keep credentials out of the projector.
 
 ### Optional SQL on the local host
 

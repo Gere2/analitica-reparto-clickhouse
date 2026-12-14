@@ -58,7 +58,8 @@ class GPSIntegrationTests(unittest.TestCase):
         self.assertTrue(all(abs(row['state'][0]-40.403)<.000001 for row in a))
         with tempfile.TemporaryDirectory() as temporary:
             output=Path(temporary)/'report'
-            args=gps.parse_args(['--run-id',run_id,'--expected-rows','12','--expected-couriers','3',
+            # A twelve-row fixture uses the smallest supported reserve. Capacity runs keep 5 GiB.
+            args=gps.parse_args(['--min-free-gib','1','--run-id',run_id,'--expected-rows','12','--expected-couriers','3',
                 '--label','Integration fixture, not capacity','--smoke','--output',str(output)])
             report,_=gps.run(args,client)
             self.assertEqual(report['status'],'complete',report.get('stop_reason'))
