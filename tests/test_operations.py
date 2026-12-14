@@ -3,7 +3,7 @@ import unittest
 import tempfile
 from datetime import datetime, timedelta, timezone
 from uuid import uuid4
-from atlas.operations import validate_operation
+from atlas.operations import validate_operation, validate_operations
 from atlas.simulation import Scenario
 from atlas.store import Store, Conflict
 
@@ -26,6 +26,23 @@ class OperationsTests(unittest.TestCase):
             validate_operation('order_events',dict(original,amount_minor=10.5))
         with self.assertRaises(ValueError):
             validate_operation('order_events',dict(original,order_created_at=(self.at+timedelta(seconds=1)).isoformat()))
+
+    def test_batch_keeps_normalization_and_clock_policy_per_field(self):
+        for kind, sample in [('order_events', self.orders), ('courier_positions', self.gps)]:
+            rows = [{k: v for k, v in e.items() if k != '_stream'} for e in sample]
+            rows[0]['simulation_run_id'] = self.run.upper()
+            original = [dict(e) for e in rows]
+            self.assertEqual(validate_operations(kind, rows), [validate_operation(kind, e) for e in rows])
+            self.assertEqual(rows, original)
+            for change in ({'event_id': 'bad'}, {'courier_id': 'bad'}, {'source_kind': 'other'}):
+                with self.assertRaises(ValueError):
+                    validate_operations(kind, rows + [dict(rows[0], **change)])
+
+        future = (self.at + timedelta(hours=2)).isoformat()
+        order = {k: v for k, v in self.orders[0].items() if k != '_stream'}
+        order['promised_delivery_at'] = future
+        with self.assertRaises(ValueError):
+            validate_operations('order_events', [order, dict(order, event_time=future)])
 
     def test_deterministic_scenario_and_change(self):
         second=Scenario(self.run,self.at,3,42)

@@ -13,7 +13,7 @@ from atlas.classroom import Classroom
 from atlas.clickhouse import ClickHouse
 from atlas.contract import validate_batch, KINDS, ACTIONS
 from atlas.store import Conflict, Full, Unavailable
-from atlas.operations import validate_operation
+from atlas.operations import validate_operations
 from atlas.simulation import Simulator
 from atlas.catalog import demo_catalog, seed_demo_catalog
 from atlas.analytics import Analytics, ROUTES as ANALYTICS_ROUTES, validate_filters
@@ -81,21 +81,27 @@ class Publisher:
         self.phase_started=time.monotonic()
         self.last_publish_seconds=None
         self.last_batch=0
+        self.awaiting_commit = None
         self.thread = threading.Thread(target=self.run, daemon=True)
 
     def once(self):
-        begin=time.monotonic()
-        self.phase,self.phase_started='reading_queue',begin
-        rows = self.store.pending(self.batch_size)
-        if not rows:
-            self.phase='idle'
-            return False
-        self.phase,self.phase_started='clickhouse_insert',time.monotonic()
-        self.last_batch=len(rows)
-        self.ch.publish([payload for _, payload in rows])
+        if self.awaiting_commit is None:
+            self.phase,self.phase_started='reading_queue',time.monotonic()
+            rows = self.store.pending(self.batch_size)
+            if not rows:
+                self.phase='idle'
+                return False
+            self.phase,self.phase_started='clickhouse_insert',time.monotonic()
+            self.insert_started = self.phase_started
+            self.last_batch=len(rows)
+            options = self.store.publication_options() if hasattr(self.store, 'publication_options') else {}
+            self.ch.publish([payload for _, payload in rows], **options)
+            # Only the checkpoint needs retrying after a confirmed write.
+            self.awaiting_commit = [seq for seq, _ in rows]
         self.phase,self.phase_started='marking_published',time.monotonic()
-        self.store.published([seq for seq, _ in rows])
-        self.last_publish_seconds=round(time.monotonic()-begin,3)
+        self.store.published(self.awaiting_commit)
+        self.awaiting_commit = None
+        self.last_publish_seconds=round(time.monotonic()-self.insert_started,3)
         self.phase='idle'
         self.error = None
         return True
@@ -179,7 +185,7 @@ def make_handler(store, ch, publisher, simulator, event_batch_size=MAX_BATCH):
                 if route=='/api/operations':
                     if not isinstance(data,dict) or set(data)!={'kind','events'} or not isinstance(data['events'],list) or not 1<=len(data['events'])<=MAX_BATCH:
                         raise ValueError('Send {kind,events} with 1 to 5000 events.')
-                    events=[validate_operation(data['kind'],e) for e in data['events']]
+                    events=validate_operations(data['kind'], data['events'])
                     result=store.accept(events)
                     return self.send_json(result,202 if result['accepted'] else 200)
                 if not isinstance(data, dict) or set(data) != {'events'} or not isinstance(data['events'], list) or not 1 <= len(data['events']) <= event_batch_size:

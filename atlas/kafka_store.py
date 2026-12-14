@@ -78,6 +78,9 @@ class KafkaStore:
         if [p.id for p in info.partitions] != [0]:
             raise RuntimeError('Atlas requires one ordered partition on ' + topic)
         identity = str(info.topic_id).encode()
+        # One synchronous ClickHouse writer per topic. Reuse its identity after a
+        # crash so an old in-flight query conflicts with a recovery read.
+        self.sink_query_id = 'atlas-sink-' + identity.decode()
         with self.db.begin(write=True) as tx:
             if tx.get(b'topic_id', identity) != identity:
                 raise RuntimeError('Restore the Kafka topic paired with this Atlas receipt volume')
@@ -103,6 +106,11 @@ class KafkaStore:
         self.consumer.assign([TopicPartition(self.topic, 0, max(0, committed.offset))])
         self.producer = None
         self.restore()
+        # Any record committed before this start could already be in the sink.
+        # The receipt index is rebuilt from read_committed Kafka on recovery,
+        # including after a crash between broker commit and LMDB checkpoint.
+        with self.db.begin() as tx:
+            self.reconcile_through = number(tx, b'stream_accepted')
         from atlas.migrate_outbox import import_legacy
         import_legacy(self, directory / 'outbox.sqlite')
 
@@ -239,8 +247,7 @@ class KafkaStore:
                 'state': 'queued' if new else 'already_accepted'}
 
     def pending(self, limit):
-        # Hold the messages through insert AND commit. A failed second table insert
-        # or lost offset acknowledgement retries the identical records.
+        # Hold the messages through both the insert and the offset commit.
         if not self.batch:
             rows = 0
             while rows < limit:
@@ -251,6 +258,14 @@ class KafkaStore:
                 self.batch.append(msg)
                 rows += msg.value().count(b'\n') + 1
         return [(msg.offset(), line) for msg in self.batch for line in msg.value().splitlines()]
+
+    def publication_options(self):
+        # Mark the attempt *before* any network I/O. If the response is lost,
+        # even a new Publisher on this store must reconcile the same records.
+        # Use cumulative event counts, not offsets (transactions leave gaps).
+        reconcile = self.published_total < self.reconcile_through
+        self.reconcile_through = max(self.reconcile_through, int(self.batch[-1].key()))
+        return dict(reconcile=reconcile, query_id=self.sink_query_id)
 
     def published(self, seqs):
         msg = self.batch[-1]
