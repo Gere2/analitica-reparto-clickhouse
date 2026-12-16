@@ -1,8 +1,8 @@
 # Delivery Atlas final delivery
 
-## Project II · 13 December 2026
+## Project II · 16 December 2026
 
-Use the [12-slide PDF with the script from page 13](../presentaciones/final-2026-12-13/Delivery-Atlas-Presentation.pdf) and the [demo and speaking order](PRESENTATION.md). The PDF, HTML and English script match the final local ZIP. The [original Project II tree](https://github.com/Gere2/analitica-reparto-clickhouse/tree/0e96db1faaf6d7670f241ab6a0cdab23fb9e274f) includes every file from the ZIP and retains the rest of the repository. Its README includes the exact SQL commands for Bash and PowerShell. Use current main for the revised live trace.
+Use the [final PDF](../presentaciones/final-2026-12-16/Delivery-Atlas-15-min.pdf) and [timed demonstration](PRESENTATION.md). The first 12 pages are slides, followed by the English script, controls and 20 questions.
 
 ## Earlier Project I delivery
 
@@ -12,7 +12,7 @@ The November archive and the original installation campaign have their own prese
 
 The submission archive contains the [approved November presentation](../presentaciones/final-2026-11-11/Delivery-Atlas.html) and [original script](../presentaciones/final-2026-11-11/SCRIPT-EN.md).
 
-For the **15-minute oral presentation**, use the [December presentation](../presentaciones/final-2026-12-13/Delivery-Atlas.html), [English script](../presentaciones/final-2026-12-13/SCRIPT-EN.md) and [timed route](PRESENTATION.md). Both sets of static slides work offline. Live dashboard data and map tiles have separate host and network dependencies.
+For the 15-minute talk see the [English script](../presentaciones/final-2026-12-16/Fuentes/presentaciones/final/SCRIPT-EN.md) and [interactive presentation](../web/plan-b.html). The December 13 files are archived.
 
 [DEFENCE-NOTES-EN.md](DEFENCE-NOTES-EN.md) gives terminology and evidence clarifications alongside the retained checkpoint wording. It does not replace or edit the approved script.
 
@@ -41,7 +41,7 @@ The dated host record reports 21 verified exports with 37,310,637 rows and 23,97
 
 The public connection was restored and checked on 15 November at 19:28 UTC: status, operations, Journey, Performance and datasets returned 200. The browser showed the Madrid map with 150 historical courier positions, selection and zoom. [The host record](HOST-STATUS-2026-11-15.md) separates the earlier failed tunnel from the successful reconnection. Shared access remains GET-only with the token server-side, and depends on keeping Anuar's host and tunnel running.
 
-Keep the watchdog and long-run producers paused during the presentation. Prepare the local one-courier trace in the demo guide. Use the recorded coordinate pair in the deck if the live path is unavailable.
+For the classroom presentation use [the Mac route](PRESENTATION.md). Check the remote endpoints separately before switching to a shared dashboard. A previous successful connection does not establish current availability.
 
 The full timed four-person rehearsal and Echenique's additional installation/CRUD record still need confirmation. These are operating/rehearsal checks; the archive includes the code and instructions needed to perform them. This package is not automatically uploaded or submitted to the campus.
 

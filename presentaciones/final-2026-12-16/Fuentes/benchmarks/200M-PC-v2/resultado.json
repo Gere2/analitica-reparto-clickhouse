@@ -1,0 +1,807 @@
+{
+  "run": "594e61e3-1c68-4b52-8445-54325f32a6a7",
+  "events": 200000000,
+  "expected": {
+    "orders": 40000000,
+    "clicks": 40000000,
+    "gps": 120000000
+  },
+  "started_at": "2026-12-14T14:25:45.080322+00:00",
+  "initial": [
+    {
+      "transport": "kafka",
+      "topic": "atlas.http.disk.lab",
+      "accepted": 0,
+      "published": 0,
+      "pending": 0,
+      "max_pending": 200000,
+      "publisher_error": null,
+      "publisher_phase": "reading_queue",
+      "publisher_phase_seconds": 0.068,
+      "last_batch": 0,
+      "last_publish_seconds": null,
+      "max_event_batch": 5000,
+      "max_event_body_bytes": 5242880
+    },
+    {
+      "transport": "kafka",
+      "topic": "atlas.http.disk.second",
+      "accepted": 0,
+      "published": 0,
+      "pending": 0,
+      "max_pending": 200000,
+      "publisher_error": null,
+      "publisher_phase": "reading_queue",
+      "publisher_phase_seconds": 0.06,
+      "last_batch": 0,
+      "last_publish_seconds": null,
+      "max_event_batch": 5000,
+      "max_event_body_bytes": 5242880
+    }
+  ],
+  "commit": "8d36af15f0503a92308a37700956df07744788b8",
+  "python": "3.14.11",
+  "confluent_kafka": "2.16.2",
+  "direct_format": "TabSeparated",
+  "topics": {
+    "clicks": "hybrid.clicks.v1",
+    "gps": "hybrid.gps.v1"
+  },
+  "batch": 5000,
+  "order_writers": 2,
+  "consumers_per_topic": 2,
+  "independent_clients": [
+    "api0",
+    "api1",
+    "clicks",
+    "gps0",
+    "gps1"
+  ],
+  "generator_groups": {
+    "orders": [
+      "api0",
+      "api1"
+    ],
+    "gps": [
+      "gps0",
+      "gps1"
+    ],
+    "clicks": [
+      "clicks"
+    ]
+  },
+  "verified_at": "2026-12-14T15:27:39.852272+00:00",
+  "states_before_replay": [
+    {
+      "duplicates": 0,
+      "requests": 4000,
+      "transport": "kafka",
+      "topic": "atlas.http.disk.lab",
+      "accepted": 20000000,
+      "published": 20000000,
+      "pending": 0,
+      "max_pending": 200000,
+      "publisher_error": null,
+      "publisher_phase": "reading_queue",
+      "publisher_phase_seconds": 0.221,
+      "last_batch": 5000,
+      "last_publish_seconds": 0.128,
+      "max_event_batch": 5000,
+      "max_event_body_bytes": 5242880
+    },
+    {
+      "duplicates": 0,
+      "requests": 4000,
+      "transport": "kafka",
+      "topic": "atlas.http.disk.second",
+      "accepted": 20000000,
+      "published": 20000000,
+      "pending": 0,
+      "max_pending": 200000,
+      "publisher_error": null,
+      "publisher_phase": "reading_queue",
+      "publisher_phase_seconds": 0.23,
+      "last_batch": 5000,
+      "last_publish_seconds": 0.084,
+      "max_event_batch": 5000,
+      "max_event_body_bytes": 5242880
+    }
+  ],
+  "states_after_replay": [
+    {
+      "conflicts": 1,
+      "duplicates": 1,
+      "requests": 4001,
+      "transport": "kafka",
+      "topic": "atlas.http.disk.lab",
+      "accepted": 20000000,
+      "published": 20000000,
+      "pending": 0,
+      "max_pending": 200000,
+      "publisher_error": null,
+      "publisher_phase": "reading_queue",
+      "publisher_phase_seconds": 0.192,
+      "last_batch": 5000,
+      "last_publish_seconds": 0.128,
+      "max_event_batch": 5000,
+      "max_event_body_bytes": 5242880
+    },
+    {
+      "conflicts": 1,
+      "duplicates": 1,
+      "requests": 4001,
+      "transport": "kafka",
+      "topic": "atlas.http.disk.second",
+      "accepted": 20000000,
+      "published": 20000000,
+      "pending": 0,
+      "max_pending": 200000,
+      "publisher_error": null,
+      "publisher_phase": "reading_queue",
+      "publisher_phase_seconds": 0.207,
+      "last_batch": 5000,
+      "last_publish_seconds": 0.084,
+      "max_event_batch": 5000,
+      "max_event_body_bytes": 5242880
+    }
+  ],
+  "consumer_info": [
+    {
+      "table": "in_clicks",
+      "consumer_id": "ClickHouse-4fc53503bb0a-lab-in_clicks-0-da1a7f20-f6ea-4a9e-ac5c-467ec2331105",
+      "parts": [
+        0
+      ],
+      "num_messages_read": 4000
+    },
+    {
+      "table": "in_clicks",
+      "consumer_id": "ClickHouse-4fc53503bb0a-lab-in_clicks-1-cb8a1644-77d2-4fa4-9371-cda594d9001c",
+      "parts": [
+        1
+      ],
+      "num_messages_read": 4000
+    },
+    {
+      "table": "in_gps",
+      "consumer_id": "ClickHouse-4fc53503bb0a-lab-in_gps-0-bcec0e92-f38e-4489-a76e-c144b2122f7f",
+      "parts": [
+        0
+      ],
+      "num_messages_read": 12000
+    },
+    {
+      "table": "in_gps",
+      "consumer_id": "ClickHouse-4fc53503bb0a-lab-in_gps-1-f30c3021-ee45-4d15-b72e-05c1f879262b",
+      "parts": [
+        1
+      ],
+      "num_messages_read": 12000
+    }
+  ],
+  "inserted_before_merges": {
+    "clicks": 40000000,
+    "gps": 120000000,
+    "orders": 40000000
+  },
+  "counts": {
+    "orders": 40000000,
+    "clicks": 40000000,
+    "gps": 120000000
+  },
+  "exact": {
+    "physical": 200000000,
+    "distinct_ids": 200000000,
+    "duplicates": 0,
+    "buckets": 1,
+    "query_example": "SELECT sum(n) physical,count() ids FROM\n      (SELECT event_id,count() n FROM (SELECT event_id FROM delivery_atlas.order_events UNION ALL SELECT event_id FROM delivery_atlas.app_events UNION ALL SELECT event_id FROM delivery_atlas.courier_positions) GROUP BY event_id)\n      SETTINGS max_threads=1, max_bytes_before_external_group_by=134217728"
+  },
+  "offsets": {
+    "clicks": [
+      {
+        "partition": 0,
+        "committed": 4000,
+        "bounds": [
+          0,
+          4000
+        ]
+      },
+      {
+        "partition": 1,
+        "committed": 4000,
+        "bounds": [
+          0,
+          4000
+        ]
+      }
+    ],
+    "gps": [
+      {
+        "partition": 0,
+        "committed": 12000,
+        "bounds": [
+          0,
+          12000
+        ]
+      },
+      {
+        "partition": 1,
+        "committed": 12000,
+        "bounds": [
+          0,
+          12000
+        ]
+      }
+    ]
+  },
+  "business": {
+    "orders": {
+      "physical": 40000000,
+      "wrong": 0,
+      "not_v7": 0
+    },
+    "clicks": {
+      "physical": 40000000,
+      "wrong": 0,
+      "not_v7": 0
+    },
+    "gps": {
+      "physical": 120000000,
+      "wrong": 0,
+      "not_v7": 0
+    },
+    "statuses": {
+      "en_route": 8000000,
+      "delivered": 8000000,
+      "preparing": 8000000,
+      "created": 8000000,
+      "picked_up": 8000000
+    },
+    "actions": {
+      "search": 8000000,
+      "product_opened": 8000000,
+      "cart_added": 8000000,
+      "filter_applied": 8000000,
+      "restaurant_opened": 8000000
+    },
+    "map": {
+      "drivers": 1200,
+      "invalid": 0
+    },
+    "latest": {
+      "orders": 8000000,
+      "delivered": 8000000
+    },
+    "linked_orders": 8000000,
+    "malformed": 0,
+    "rollup": {
+      "events": 40000000
+    }
+  },
+  "replays": {
+    "controls": [
+      {
+        "writer": 0,
+        "order_id": "01a274ef-898c-73e7-8cc2-e7610978d114",
+        "event_id": "01a274f1-fd0a-77ef-83e7-7195fce67db6",
+        "retry": [
+          200,
+          {
+            "received": 1,
+            "accepted": 0,
+            "duplicates": 1,
+            "state": "already_accepted"
+          }
+        ],
+        "conflict": [
+          409,
+          {
+            "error": "The same event_id has different content. Batch rejected."
+          }
+        ]
+      },
+      {
+        "writer": 1,
+        "order_id": "01a274ef-89a0-73e7-8ce0-6384202ab511",
+        "event_id": "01a274f1-fce4-77cc-b7c2-7caf94c07b13",
+        "retry": [
+          200,
+          {
+            "received": 1,
+            "accepted": 0,
+            "duplicates": 1,
+            "state": "already_accepted"
+          }
+        ],
+        "conflict": [
+          409,
+          {
+            "error": "The same event_id has different content. Batch rejected."
+          }
+        ]
+      }
+    ],
+    "rows": {
+      "physical": 2,
+      "ids": 2
+    }
+  },
+  "storage": [
+    {
+      "table": "app_daily_rollup",
+      "rows_on_disk": 255,
+      "bytes_on_disk": 639603684,
+      "active_parts": 17
+    },
+    {
+      "table": "app_events",
+      "rows_on_disk": 40000000,
+      "bytes_on_disk": 1149785926,
+      "active_parts": 20
+    },
+    {
+      "table": "courier_latest_state",
+      "rows_on_disk": 4800,
+      "bytes_on_disk": 195070,
+      "active_parts": 4
+    },
+    {
+      "table": "courier_positions",
+      "rows_on_disk": 120000000,
+      "bytes_on_disk": 2416632004,
+      "active_parts": 35
+    },
+    {
+      "table": "demo_products",
+      "rows_on_disk": 36,
+      "bytes_on_disk": 1666,
+      "active_parts": 1
+    },
+    {
+      "table": "demo_restaurants",
+      "rows_on_disk": 12,
+      "bytes_on_disk": 1376,
+      "active_parts": 1
+    },
+    {
+      "table": "order_events",
+      "rows_on_disk": 40000000,
+      "bytes_on_disk": 667047192,
+      "active_parts": 16
+    },
+    {
+      "table": "order_latest_state",
+      "rows_on_disk": 8000000,
+      "bytes_on_disk": 392239352,
+      "active_parts": 10
+    }
+  ],
+  "http_accepted": 40000000,
+  "http_duplicates": 0,
+  "http_retries": 0,
+  "all_first_http_overlap": true,
+  "topic_ack_s": {
+    "clicks": 371.81123,
+    "gps": 2955.15074
+  },
+  "first_http_s": [
+    0.70055,
+    0.69136
+  ],
+  "orders_ack_s": 1720.85828,
+  "direct_ack_s": 2955.15074,
+  "submitted_s": 2955.15074,
+  "visible_s": 2959.6892,
+  "verified_s": 3352.1923,
+  "visible_eps": 67574.66,
+  "verified_eps": 59662.45,
+  "visible_15min": false,
+  "verified_15min": false,
+  "ack_ms": {
+    "orders": {
+      "n": 8000,
+      "p50_ms": 289.3,
+      "p95_ms": 489.77,
+      "max_ms": 2779.01
+    },
+    "clicks": {
+      "n": 8000,
+      "p50_ms": 10.55,
+      "p95_ms": 28.88,
+      "max_ms": 2175.87
+    },
+    "gps": {
+      "n": 24000,
+      "p50_ms": 10.98,
+      "p95_ms": 58.35,
+      "max_ms": 3577.66
+    }
+  },
+  "post_to_visible_ms": {
+    "orders": {
+      "n": 40,
+      "p50_ms": 389.54,
+      "p95_ms": 645.49,
+      "max_ms": 827.09
+    },
+    "clicks": {
+      "n": 40,
+      "p50_ms": 322.47,
+      "p95_ms": 529.73,
+      "max_ms": 663.0
+    },
+    "gps": {
+      "n": 40,
+      "p50_ms": 612.66,
+      "p95_ms": 1073.88,
+      "max_ms": 3725.19
+    }
+  },
+  "generation_ms_by_actor": {
+    "api0": {
+      "n": 4000,
+      "p50_ms": 396.77,
+      "p95_ms": 600.54,
+      "max_ms": 2014.6
+    },
+    "api1": {
+      "n": 4000,
+      "p50_ms": 394.81,
+      "p95_ms": 597.69,
+      "max_ms": 1984.11
+    },
+    "clicks": {
+      "n": 8000,
+      "p50_ms": 43.61,
+      "p95_ms": 65.36,
+      "max_ms": 850.96
+    },
+    "gps0": {
+      "n": 4000,
+      "p50_ms": 703.96,
+      "p95_ms": 1147.7,
+      "max_ms": 4380.7
+    },
+    "gps1": {
+      "n": 4000,
+      "p50_ms": 704.71,
+      "p95_ms": 1142.56,
+      "max_ms": 4359.89
+    }
+  },
+  "probes_during_submission": 120,
+  "review": {
+    "peak_parallel_http": 2,
+    "acknowledged_eps": 67678.44,
+    "order_count": 8000000,
+    "five_statuses_per_order": true,
+    "exact_global_cross_stream": true,
+    "valid_live_samples": 591,
+    "sample_errors": [],
+    "api_max_sampled_pending": 10000,
+    "last_observation_by_900s": {
+      "query_s": 895.0002,
+      "counts": {
+        "orders": 19800000,
+        "clicks": 40000000,
+        "gps": 28425000
+      },
+      "total": 88225000,
+      "seen_s": 895.0141,
+      "api": [
+        {
+          "accepted": 9895000,
+          "published": 9895000,
+          "pending": 0,
+          "publisher_error": null,
+          "last_publish_seconds": 0.101
+        },
+        {
+          "accepted": 9905000,
+          "published": 9905000,
+          "pending": 0,
+          "publisher_error": null,
+          "last_publish_seconds": 0.2
+        }
+      ],
+      "status_s": 895.0587
+    },
+    "first_observation_at_or_after_900s": {
+      "query_s": 900.0004,
+      "counts": {
+        "orders": 19870000,
+        "clicks": 40000000,
+        "gps": 28545000
+      },
+      "total": 88415000,
+      "seen_s": 900.0181,
+      "api": [
+        {
+          "accepted": 9930000,
+          "published": 9930000,
+          "pending": 0,
+          "publisher_error": null,
+          "last_publish_seconds": 0.133
+        },
+        {
+          "accepted": 9945000,
+          "published": 9940000,
+          "pending": 5000,
+          "publisher_error": null,
+          "last_publish_seconds": 0.132
+        }
+      ],
+      "status_s": 900.0752
+    },
+    "milestones": [
+      {
+        "target": 1000000,
+        "first_sample": {
+          "query_s": 10.0002,
+          "counts": {
+            "orders": 155000,
+            "clicks": 975000,
+            "gps": 210000
+          },
+          "total": 1340000,
+          "seen_s": 10.0104,
+          "api": [
+            {
+              "accepted": 80000,
+              "published": 75000,
+              "pending": 5000,
+              "publisher_error": null,
+              "last_publish_seconds": 0.079
+            },
+            {
+              "accepted": 80000,
+              "published": 80000,
+              "pending": 0,
+              "publisher_error": null,
+              "last_publish_seconds": 0.078
+            }
+          ],
+          "status_s": 10.0553
+        }
+      },
+      {
+        "target": 5000000,
+        "first_sample": {
+          "query_s": 40.0002,
+          "counts": {
+            "orders": 655000,
+            "clicks": 3985000,
+            "gps": 925000
+          },
+          "total": 5565000,
+          "seen_s": 40.0104,
+          "api": [
+            {
+              "accepted": 330000,
+              "published": 330000,
+              "pending": 0,
+              "publisher_error": null,
+              "last_publish_seconds": 0.076
+            },
+            {
+              "accepted": 325000,
+              "published": 325000,
+              "pending": 0,
+              "publisher_error": null,
+              "last_publish_seconds": 0.062
+            }
+          ],
+          "status_s": 40.0173
+        }
+      },
+      {
+        "target": 10000000,
+        "first_sample": {
+          "query_s": 75.0008,
+          "counts": {
+            "orders": 1260000,
+            "clicks": 7615000,
+            "gps": 1800000
+          },
+          "total": 10675000,
+          "seen_s": 75.0189,
+          "api": [
+            {
+              "accepted": 630000,
+              "published": 630000,
+              "pending": 0,
+              "publisher_error": null,
+              "last_publish_seconds": 0.074
+            },
+            {
+              "accepted": 630000,
+              "published": 630000,
+              "pending": 0,
+              "publisher_error": null,
+              "last_publish_seconds": 0.154
+            }
+          ],
+          "status_s": 75.0634
+        }
+      },
+      {
+        "target": 15000000,
+        "first_sample": {
+          "query_s": 110.0002,
+          "counts": {
+            "orders": 1865000,
+            "clicks": 11175000,
+            "gps": 2640000
+          },
+          "total": 15680000,
+          "seen_s": 110.0108,
+          "api": [
+            {
+              "accepted": 935000,
+              "published": 935000,
+              "pending": 0,
+              "publisher_error": null,
+              "last_publish_seconds": 0.068
+            },
+            {
+              "accepted": 930000,
+              "published": 930000,
+              "pending": 0,
+              "publisher_error": null,
+              "last_publish_seconds": 0.079
+            }
+          ],
+          "status_s": 110.0274
+        }
+      },
+      {
+        "target": 20000000,
+        "first_sample": {
+          "query_s": 140.0002,
+          "counts": {
+            "orders": 2440000,
+            "clicks": 14740000,
+            "gps": 3465000
+          },
+          "total": 20645000,
+          "seen_s": 140.0212,
+          "api": [
+            {
+              "accepted": 1225000,
+              "published": 1225000,
+              "pending": 0,
+              "publisher_error": null,
+              "last_publish_seconds": 0.067
+            },
+            {
+              "accepted": 1215000,
+              "published": 1215000,
+              "pending": 0,
+              "publisher_error": null,
+              "last_publish_seconds": 0.086
+            }
+          ],
+          "status_s": 140.0722
+        }
+      },
+      {
+        "target": 50000000,
+        "first_sample": {
+          "query_s": 335.0001,
+          "counts": {
+            "orders": 6195000,
+            "clicks": 35785000,
+            "gps": 8730000
+          },
+          "total": 50710000,
+          "seen_s": 335.0087,
+          "api": [
+            {
+              "accepted": 3105000,
+              "published": 3105000,
+              "pending": 0,
+              "publisher_error": null,
+              "last_publish_seconds": 0.061
+            },
+            {
+              "accepted": 3090000,
+              "published": 3090000,
+              "pending": 0,
+              "publisher_error": null,
+              "last_publish_seconds": 0.056
+            }
+          ],
+          "status_s": 335.04
+        }
+      },
+      {
+        "target": 100000000,
+        "first_sample": {
+          "query_s": 1090.0001,
+          "counts": {
+            "orders": 24500000,
+            "clicks": 40000000,
+            "gps": 35505000
+          },
+          "total": 100005000,
+          "seen_s": 1090.0064,
+          "api": [
+            {
+              "accepted": 12215000,
+              "published": 12215000,
+              "pending": 0,
+              "publisher_error": null,
+              "last_publish_seconds": 0.058
+            },
+            {
+              "accepted": 12285000,
+              "published": 12285000,
+              "pending": 0,
+              "publisher_error": null,
+              "last_publish_seconds": 0.053
+            }
+          ],
+          "status_s": 1090.0577
+        }
+      },
+      {
+        "target": 150000000,
+        "first_sample": {
+          "query_s": 1960.0001,
+          "counts": {
+            "orders": 40000000,
+            "clicks": 40000000,
+            "gps": 70155000
+          },
+          "total": 150155000,
+          "seen_s": 1960.0142,
+          "api": [
+            {
+              "accepted": 20000000,
+              "published": 20000000,
+              "pending": 0,
+              "publisher_error": null,
+              "last_publish_seconds": 0.128
+            },
+            {
+              "accepted": 20000000,
+              "published": 20000000,
+              "pending": 0,
+              "publisher_error": null,
+              "last_publish_seconds": 0.084
+            }
+          ],
+          "status_s": 1960.0182
+        }
+      },
+      {
+        "target": 200000000,
+        "first_sample": {
+          "seen_s": 2959.6892,
+          "total": 200000000,
+          "counts": {
+            "orders": 40000000,
+            "clicks": 40000000,
+            "gps": 120000000
+          }
+        }
+      }
+    ],
+    "exact_audit_including_offset_checks_s": 392.5031,
+    "min_free_mib": 198851,
+    "full_postchecks_wall_s": 3714.772
+  },
+  "lab": {
+    "host_free_mib": 199479,
+    "required_mib": 81920,
+    "docker_ram_mib": 7793,
+    "commit": "8d36af15f0503a92308a37700956df07744788b8",
+    "base_commit": "65ee17626bff309264fca2917e0feae0859c654f",
+    "lab_version": "200m-v2",
+    "http_retry_window_s": 180,
+    "kafka_xmx_mib": 1024,
+    "compose": "5.5.1",
+    "project": "atlas-hy-b127ba58114544d5",
+    "min_docker_free_mib": 892737
+  }
+}

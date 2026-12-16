@@ -11,7 +11,15 @@ Client / simulator → validate IDs and content → Kafka transaction → HTTP 2
                                          commit Kafka consumer offset
 ```
 
-One Kafka record contains the immutable JSON lines for one accepted batch. Mixed purchases can therefore enter the log atomically. One ordered partition and one transactional writer serialize the synchronous duplicate/conflict checks. The consumer runs in the Atlas process and groups whole records for ClickHouse. Delivery to ClickHouse is at least once. If an insert succeeds and its acknowledgement is lost, the consumer can replay that insert. The detail tables’ replacement keys and exact-ID aggregates handle immutable copies on read.
+One Kafka record contains the immutable JSON lines for one accepted batch. Mixed purchases can therefore enter the log atomically. One ordered partition and one transactional writer serialize the synchronous duplicate/conflict checks. The consumer runs in the Atlas process and groups whole records for ClickHouse. Kafka delivery is at least once.
+
+### Recovering a publication
+
+* If ClickHouse acknowledges all writes but Kafka fails to confirm the offset, the running publisher retries only that checkpoint. It holds the batch and reads no further messages until the commit succeeds.
+* If an INSERT response is lost, the next attempt checks the destination for those event UUIDs. After startup, the consumer makes the same check for records through the cumulative event count recovered from Kafka and the receipt index. This works even if polling groups the records differently. The checks run per destination table, in chunks of up to 4,000 IDs. Only missing rows are written. New batches beyond the recovery boundary skip the lookup.
+* A stable ClickHouse query ID per Kafka topic protects the recovery read against a previous query still executing on the same server. An error during the lookup leaves the Kafka offset pending. Inspect physical counts without `FINAL` and compare against `uniqExact(event_id)` when auditing a run.
+
+This assumes one owner per topic, stable routing of each immutable event ID and a single ClickHouse server shared by all attempts. There is no distributed transaction across Kafka, ClickHouse and materialized views. A different writer racing on the same ID, an inconsistent restore or a separate view failure requires independent checks. The recovery path leaves existing duplicates untouched. The direct ClickHouse Kafka consumers in the hybrid lab bypass this API publisher.
 
 The LMDB receipt index stores the fingerprint of each accepted ID and the last indexed Kafka offset. It also stores the classroom and simulation metadata in the existing state volume. On a retriable Kafka commit error, Atlas retries the same transaction once. If its outcome is still uncertain, the next admission fences the previous producer and replays committed records before checking IDs. The same ID and content returns HTTP 200 on retry. Different content returns 409 and rejects the entire batch. If Kafka cannot confirm acceptance, the API returns 503 and the client retries with the original payload.
 
@@ -138,9 +146,9 @@ This local setup has one broker, one API writer and one ClickHouse node. The top
 
 ## Recovery checks
 
-Run these commands on a local test installation. The first starts isolated test topics and checks receipt recovery and transient commit timeouts. When `ATLAS_TEST_CLICKHOUSE_URL` names a disposable ClickHouse instance, it also replays a checkout after two of its three table inserts succeeded and checks all three logical counts. The second stops ClickHouse, submits an event, restarts Atlas and Kafka, then verifies the event in ClickHouse and retries the same ID. Stop other generators first.
+Run these commands on a disposable local test installation. The first starts isolated Kafka topics. It checks receipt recovery and transient commit timeouts, replays a checkout after two table writes and kills a child publisher after a 5,000-row insert. It counts inserts before merges and verifies a restart with an empty receipt directory, a lost ClickHouse reply and a failed consumer commit. The second stops ClickHouse, submits an event, restarts Atlas and Kafka, then verifies the event in ClickHouse and retries the same ID. Stop other generators first.
 
 ```bash
-docker compose -f compose.yaml run --rm --no-deps -v ./tests:/workspace/tests:ro -e ATLAS_TEST_KAFKA_BROKERS=kafka:9092 atlas python -m unittest discover -s tests -p test_kafka_ingestion.py -v
+docker compose -f compose.yaml run --rm --no-deps -v ./tests:/workspace/tests:ro -e ATLAS_TEST_KAFKA_BROKERS=kafka:9092 -e ATLAS_TEST_CLICKHOUSE_URL=http://clickhouse:8123/ atlas python -m unittest discover -s tests -p test_kafka_ingestion.py -v
 python3 scripts/recover_atlas.py
 ```

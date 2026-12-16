@@ -1,0 +1,44 @@
+{
+  "orders": {
+    "physical": 4000000,
+    "wrong": 0,
+    "not_v7": 0
+  },
+  "clicks": {
+    "physical": 4000000,
+    "wrong": 0,
+    "not_v7": 0
+  },
+  "gps": {
+    "physical": 12000000,
+    "wrong": 0,
+    "not_v7": 0
+  },
+  "statuses": {
+    "en_route": 800000,
+    "delivered": 800000,
+    "preparing": 800000,
+    "created": 800000,
+    "picked_up": 800000
+  },
+  "actions": {
+    "search": 800000,
+    "product_opened": 800000,
+    "cart_added": 800000,
+    "filter_applied": 800000,
+    "restaurant_opened": 800000
+  },
+  "map": {
+    "drivers": 1200,
+    "invalid": 0
+  },
+  "latest": {
+    "orders": 800000,
+    "delivered": 800000
+  },
+  "linked_orders": 800000,
+  "malformed": 0,
+  "rollup": {
+    "events": 4000000
+  }
+}

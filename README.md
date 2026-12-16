@@ -6,7 +6,11 @@ Delivery Atlas is a fictional food-delivery platform whose analytical events are
 
 ## Presentation
 
-Use the **[Project II PDF](presentaciones/final-2026-12-13/Delivery-Atlas-Presentation.pdf)** for the 15-minute talk. Slides 1–12 cover the project and pages 13–15 contain the English script. The [interactive slides](presentaciones/final-2026-12-13/Delivery-Atlas.html), [speaker script](presentaciones/final-2026-12-13/SCRIPT-EN.md) and [timed route](docs/PRESENTATION.md) follow the same order. Open the downloaded HTML offline. The live demo requires a running backend.
+[Final team PDF](presentaciones/final-2026-12-16/Delivery-Atlas-15-min.pdf) · [English script and 20 questions](presentaciones/final-2026-12-16/Fuentes/presentaciones/final/SCRIPT-EN.md) · [Timed route](docs/PRESENTATION.md)
+
+Start Docker and open **Abrir Atlas.command** on the Mac. From another platform run `./scripts/start_presentation.sh` with Docker Compose and open [the local deck](http://127.0.0.1:18416/plan-b.html). The talk takes 13:45 plus 1:15 for transitions. The Mac runs its own Kafka, Atlas and ClickHouse stack. The [public slides](https://delivery-atlas-demo.vercel.app/presentacion) and [mobile script](https://delivery-atlas-demo.vercel.app/ensayo) work independently of the remote live dashboard.
+
+The [completed PC run](presentaciones/final-2026-12-16/Fuentes/benchmarks/200M-PC-v2/resultado.json) made **200,000,000 events** visible after 49:20. The [exact audit](presentaciones/final-2026-12-16/Fuentes/benchmarks/200M-PC-v2/exact.json) finished at 55:52 with zero duplicate IDs. These are elapsed times from the same start. The earlier HTTP-only and native experiments below used different workloads.
 
 [Project II as delivered](https://github.com/Gere2/analitica-reparto-clickhouse/tree/0e96db1faaf6d7670f241ab6a0cdab23fb9e274f) preserves the 126 files in the 13 December package, including the original project README. The current branch adds the UTC check and faster map refresh. The November Project I material remains available under [earlier deliveries](docs/FINAL-DELIVERY.md).
 

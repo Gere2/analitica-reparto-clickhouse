@@ -1,0 +1,202 @@
+{
+  "context": "Madrid demo. Synthetic positions. Query limited to each presenter run. Each batch adds 5,000 new GPS positions. The phone supplied two positions before fleet startup.",
+  "query": "SELECT count() AS gps_rows, uniqExact(event_id) AS unique_gps_ids,\n    uniqExact(p.courier_id) AS couriers,\n    countIf(event_id={id:UUID}) AS target_rows,\n    countIf(source='atlas-step5-fleet') AS generated_fleet_rows,\n    anyIf(toString(courier_id),event_id={id:UUID}) AS courier_id,\n    anyIf(toString(event_time),event_id={id:UUID}) AS event_time,\n    anyIf(latitude,event_id={id:UUID}) AS latitude,\n    anyIf(longitude,event_id={id:UUID}) AS longitude\n    FROM delivery_atlas.courier_positions AS p WHERE simulation_run_id={run:UUID}",
+  "runs": [
+    {
+      "browser": "webkit",
+      "session": {
+        "run": "f9ad2fe8-c560-4d61-9075-6069f92f6712",
+        "event": "02cd62c0-d59e-4cb8-a1d9-eb90d7cc4a69",
+        "first": 202,
+        "retry": 200,
+        "retryAccepted": 0,
+        "counts": {
+          "physical": 1,
+          "distinct_ids": 1,
+          "matches": 1
+        }
+      },
+      "readback": {
+        "gps_rows": 50002,
+        "unique_gps_ids": 50002,
+        "couriers": 501,
+        "target_rows": 1,
+        "generated_fleet_rows": 50000,
+        "courier_id": "6b3b38e5-1a3e-556a-89b5-5cab169fa828",
+        "event_time": "2026-12-16 10:19:06.713",
+        "latitude": 40.411387,
+        "longitude": -3.705129
+      },
+      "samples": [
+        {
+          "ms_after_first_sample": 0,
+          "gps_rows": 5002,
+          "batch_count": 1,
+          "couriers": 501,
+          "target_latest_hits": 1
+        },
+        {
+          "ms_after_first_sample": 1851,
+          "gps_rows": 10002,
+          "batch_count": 2,
+          "couriers": 501,
+          "target_latest_hits": 1
+        },
+        {
+          "ms_after_first_sample": 3886,
+          "gps_rows": 15002,
+          "batch_count": 3,
+          "couriers": 501,
+          "target_latest_hits": 1
+        },
+        {
+          "ms_after_first_sample": 5749,
+          "gps_rows": 20002,
+          "batch_count": 4,
+          "couriers": 501,
+          "target_latest_hits": 1
+        },
+        {
+          "ms_after_first_sample": 7672,
+          "gps_rows": 25002,
+          "batch_count": 5,
+          "couriers": 501,
+          "target_latest_hits": 1
+        },
+        {
+          "ms_after_first_sample": 9627,
+          "gps_rows": 30002,
+          "batch_count": 6,
+          "couriers": 501,
+          "target_latest_hits": 1
+        },
+        {
+          "ms_after_first_sample": 11525,
+          "gps_rows": 35002,
+          "batch_count": 7,
+          "couriers": 501,
+          "target_latest_hits": 1
+        },
+        {
+          "ms_after_first_sample": 13440,
+          "gps_rows": 40002,
+          "batch_count": 8,
+          "couriers": 501,
+          "target_latest_hits": 1
+        },
+        {
+          "ms_after_first_sample": 15394,
+          "gps_rows": 45002,
+          "batch_count": 9,
+          "couriers": 501,
+          "target_latest_hits": 1
+        },
+        {
+          "ms_after_first_sample": 17280,
+          "gps_rows": 50002,
+          "batch_count": 10,
+          "couriers": 501,
+          "target_latest_hits": 1
+        }
+      ]
+    },
+    {
+      "browser": "chromium-file",
+      "session": {
+        "run": "ca9a45d0-5aef-4651-98e8-0124fea325c1",
+        "event": "28002ee6-b164-4dcf-a17a-d621995df926",
+        "first": 202,
+        "retry": 200,
+        "retryAccepted": 0,
+        "counts": {
+          "physical": 1,
+          "distinct_ids": 1,
+          "matches": 1
+        }
+      },
+      "readback": {
+        "gps_rows": 50002,
+        "unique_gps_ids": 50002,
+        "couriers": 501,
+        "target_rows": 1,
+        "generated_fleet_rows": 50000,
+        "courier_id": "1b6cd47a-a156-5e4c-a158-1f5f390d19ec",
+        "event_time": "2026-12-16 10:19:35.963",
+        "latitude": 40.411387,
+        "longitude": -3.705129
+      },
+      "samples": [
+        {
+          "ms_after_first_sample": 0,
+          "gps_rows": 5002,
+          "batch_count": 1,
+          "couriers": 501,
+          "target_latest_hits": 1
+        },
+        {
+          "ms_after_first_sample": 1907,
+          "gps_rows": 10002,
+          "batch_count": 2,
+          "couriers": 501,
+          "target_latest_hits": 1
+        },
+        {
+          "ms_after_first_sample": 3868,
+          "gps_rows": 15002,
+          "batch_count": 3,
+          "couriers": 501,
+          "target_latest_hits": 1
+        },
+        {
+          "ms_after_first_sample": 5858,
+          "gps_rows": 20002,
+          "batch_count": 4,
+          "couriers": 501,
+          "target_latest_hits": 1
+        },
+        {
+          "ms_after_first_sample": 7805,
+          "gps_rows": 25002,
+          "batch_count": 5,
+          "couriers": 501,
+          "target_latest_hits": 1
+        },
+        {
+          "ms_after_first_sample": 9752,
+          "gps_rows": 30002,
+          "batch_count": 6,
+          "couriers": 501,
+          "target_latest_hits": 1
+        },
+        {
+          "ms_after_first_sample": 11697,
+          "gps_rows": 35002,
+          "batch_count": 7,
+          "couriers": 501,
+          "target_latest_hits": 1
+        },
+        {
+          "ms_after_first_sample": 13638,
+          "gps_rows": 40002,
+          "batch_count": 8,
+          "couriers": 501,
+          "target_latest_hits": 1
+        },
+        {
+          "ms_after_first_sample": 15715,
+          "gps_rows": 45002,
+          "batch_count": 9,
+          "couriers": 501,
+          "target_latest_hits": 1
+        },
+        {
+          "ms_after_first_sample": 17651,
+          "gps_rows": 50002,
+          "batch_count": 10,
+          "couriers": 501,
+          "target_latest_hits": 1
+        }
+      ]
+    }
+  ]
+}

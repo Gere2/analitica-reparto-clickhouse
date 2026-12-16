@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Madrid · Live Kafka stream</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/live-scale.css"></head>
+<body data-phase="idle">
+<header><div class="brand">Delivery Atlas</div><span class="place">Madrid</span><div class="controls">
+<button id="stop" hidden>Stop</button><button id="restart" hidden>New run</button>
+<button id="back">200M results →</button></div></header>
+<main>
+<section class="map" aria-label="Sample of simulated Madrid couriers">
+<div id="mapPlane"><img src="/assets/madrid-local.png" alt="Madrid street map"><div id="markers"></div></div>
+<div class="context"><span id="status" role="status">Ready</span><span id="sampling">Simulated couriers</span></div>
+<div class="tip" id="tip" hidden>ClickHouse positions</div>
+<small class="credit">© OpenStreetMap contributors</small>
+</section>
+<section class="data">
+<div>
+<div class="tag" id="run">Local hybrid test</div>
+<h1>Events in ClickHouse</h1>
+<div class="total"><b id="visible">0</b><span id="target">/ 50,000</span></div>
+<div id="track" role="progressbar" aria-label="ClickHouse rows" aria-valuenow="0" aria-valuemin="0" aria-valuemax="50000"><div id="fill"></div></div>
+<div class="row k"><span>Kafka confirmed</span><strong id="ack">0</strong></div>
+<div class="row k"><span>Batches of 5,000</span><strong id="batches">0 / 10</strong></div>
+</div>
+<div class="streams">
+<div class="row"><i></i><div>GPS readings<small>Direct to Kafka</small></div><strong id="gps">0</strong></div>
+<div class="row"><i></i><div>Clicks<small>Direct to Kafka</small></div><strong id="clicks">0</strong></div>
+<div class="row"><i></i><div>Order updates<small>Via the API</small></div><strong id="orders">0</strong></div>
+</div>
+<div class="end">
+<div id="pre"><div class="choices"><label><input type="radio" name="size" value="50000" checked>50K · Class</label><label><input type="radio" name="size" value="200000">200K · Extended</label></div><p id="description">2,000 simulated orders, 25 events each.</p><button id="launch">Start live test →</button></div>
+<div id="progress" hidden><div class="row"><strong id="elapsed">0 s</strong><span id="check">Starting…</span></div><p id="note">Reading the first Kafka batch…</p></div>
+</div>
+</section></main>
+<script defer src="/live-scale.js"></script>
+</body></html>

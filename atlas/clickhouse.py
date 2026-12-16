@@ -7,6 +7,10 @@ from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
+from uuid import UUID
+
+_ORDER_PREFIX = b'{"_stream":"order_events",'
+_GPS_PREFIX = b'{"_stream":"courier_positions",'
 
 class ClickHouse:
     def __init__(self):
@@ -16,6 +20,10 @@ class ClickHouse:
     def execute(self, sql, params=None):
         settings = {'date_time_input_format': 'best_effort', 'async_insert': '0',
                     'wait_end_of_query': '1', 'max_threads':'2', **(params or {})}
+        if os.getenv('ATLAS_PRESENTATION_PORT') and sql.startswith('INSERT INTO delivery_atlas.'):
+            # Projector Mac (2 GiB Docker): parse a single 5k-event batch at a time.
+            settings.update(input_format_parallel_parsing='0',max_insert_threads='1',
+                            max_insert_block_size='5000',max_threads='1')
         request = Request(self.url+'/?'+urlencode(settings), data=sql.encode(),
                           headers={'Authorization': 'Basic '+self.auth})
         try:
@@ -32,7 +40,11 @@ class ClickHouse:
         # memory budget. Retry reads only; never replay a write here.
         for attempt in range(3):
             try:
-                return json.loads(self.execute(sql+' FORMAT JSON', params))
+                result = json.loads(self.execute(sql+' FORMAT JSON', params))
+                # Never interpret a partial SELECT as proof that IDs are absent.
+                if result.get('exception'):
+                    raise OSError('ClickHouse: ' + result['exception'][:1600])
+                return result
             except OSError as error:
                 if 'Code: 241' not in str(error) or attempt==2:raise
                 time.sleep(.25*(attempt+1))
@@ -45,9 +57,41 @@ class ClickHouse:
                 if statement.strip():
                     self.execute(statement)
 
-    def publish(self, rows):
+    def _missing(self, stream, payloads, settings):
+        """Only ambiguous writes pay for membership checks. Never rely on FINAL."""
+        # stream was allowlisted by publish. Parse UUIDs before interpolating,
+        # and keep each IN list below the HTTP SQL parser's query-size limit.
+        by_id = {}
+        for raw in payloads:
+            event_id = str(UUID(json.loads(raw)['event_id']))
+            if event_id in by_id:
+                raise ValueError('Repeated event ID in the Kafka batch')
+            by_id[event_id] = raw
+        ids = list(by_id)
+        for start in range(0, len(ids), 4000):
+            values = ','.join("'" + key + "'" for key in ids[start:start + 4000])
+            existing = self.query(
+                f"SELECT toString(event_id) AS id FROM delivery_atlas.{stream} "
+                f"WHERE event_id IN ({values}) SETTINGS max_threads=1, use_query_cache=0",
+                settings)
+            for row in existing:
+                by_id.pop(row['id'], None)
+        return list(by_id.values())
+
+    def publish(self, rows, *, reconcile=False, query_id=None):
+        # A query still executing after an HTTP disconnect must finish before
+        # reconciliation. ClickHouse rejects concurrent queries with this ID.
+        settings = {'query_id': query_id, 'replace_running_query': '0'} if query_id else None
         groups={}
         for raw in rows:
+            # Canonical Kafka JSON sorts the route first. Keep the remaining
+            # validated bytes, including escaped fields and the receipt time.
+            if isinstance(raw, bytes) and raw.startswith(_ORDER_PREFIX):
+                groups.setdefault('order_events', []).append('{' + raw[len(_ORDER_PREFIX):].decode())
+                continue
+            if isinstance(raw, bytes) and raw.startswith(_GPS_PREFIX):
+                groups.setdefault('courier_positions', []).append('{' + raw[len(_GPS_PREFIX):].decode())
+                continue
             # Kafka supplies UTF-8 bytes from the canonical JSON encoder.
             # App events already match JSONEachRow when they carry no route key.
             if isinstance(raw, bytes) and b'"_stream"' not in raw:
@@ -64,15 +108,26 @@ class ClickHouse:
                     if isinstance(item,list) and len(item)==3 else item for item in event['items']]
             groups.setdefault(stream,[]).append(json.dumps(event,separators=(',',':'),ensure_ascii=False))
         for stream,payloads in groups.items():
-            self.execute('INSERT INTO delivery_atlas.'+stream+' FORMAT JSONEachRow\n'+'\n'.join(payloads))
+            if reconcile:
+                payloads = self._missing(stream, payloads, settings)
+            if payloads:
+                self.execute('INSERT INTO delivery_atlas.'+stream+' FORMAT JSONEachRow\n'+'\n'.join(payloads), settings)
 
-    def operations(self, run_id):
+    def couriers(self, run_id, courier_id=None):
         params={'param_run':run_id}
-        couriers=self.query("SELECT toString(courier_id) AS courier_id,toString(order_id) AS order_id,"
+        scope=''
+        if courier_id is not None:
+            params['param_courier']=courier_id
+            scope=' AND p.courier_id={courier:UUID}'
+        return self.query("SELECT toString(courier_id) AS courier_id,toString(order_id) AS order_id,"
             "city_id,latitude,longitude,speed_kmh,accuracy_m,toString(event_time) AS event_time,"
             "toString(ingested_at) AS ingested_at,dateDiff('millisecond',p.event_time,now64(3)) AS age_ms,"
             "dateDiff('millisecond',p.event_time,p.ingested_at) AS receipt_delay_ms "
-            "FROM delivery_atlas.courier_latest AS p WHERE simulation_run_id={run:UUID} ORDER BY courier_id LIMIT 150",params)
+            "FROM delivery_atlas.courier_latest AS p WHERE simulation_run_id={run:UUID}"+scope+" ORDER BY courier_id LIMIT 150",params)
+
+    def operations(self, run_id):
+        params={'param_run':run_id}
+        couriers=self.couriers(run_id)
         orders=self.query("SELECT toString(order_id) AS order_id,toString(courier_id) AS courier_id,"
             "city_id,restaurant_id,status,amount_minor,currency,pickup_lat,pickup_lon,dropoff_lat,dropoff_lon,"
             "toString(order_created_at) AS order_created_at,toString(promised_delivery_at) AS promised_delivery_at,"

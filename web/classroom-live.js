@@ -1,5 +1,6 @@
 "use strict";
 (() => {
+  if (new URLSearchParams(location.search).get('present') === 'gps') return;
   const panel = document.getElementById("classroom-panel"),
     query = new URLSearchParams(location.search);
   const esc = (t) =>

@@ -248,5 +248,8 @@ document.querySelector('nav').addEventListener('click',event=>{
 });
 const fleetMap=new AtlasFleetMap($('map'),selectCourier);
 window.addEventListener('pagehide',event=>{if(!event.persisted)fleetMap.destroy();});
-setView(view);poll();loadContext();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll();});
+const presentingGPS=new URLSearchParams(location.search).get('present')==='gps';
+if(!presentingGPS){
+  setView(view);poll();loadContext();
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll();});
+}

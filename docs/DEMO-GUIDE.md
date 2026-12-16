@@ -1,14 +1,8 @@
 # Rehearsal and live demo guide
 
-Use the [December presentation](../presentaciones/final-2026-12-13/Delivery-Atlas.html) and its [English script](../presentaciones/final-2026-12-13/SCRIPT-EN.md). [PRESENTATION.md](PRESENTATION.md) has the four-speaker allocation and 15-minute timing.
-
-Install first with [ATLAS-INSTALL.md](ATLAS-INSTALL.md). Anuar's computer is the **host**: ClickHouse, API, queue, simulation and authenticated gateway run there. Vercel hosts the shared frontend and authenticated proxy. The Classroom extension adds one bounded checkout route; all other shared operations remain read-only. See [CLASSROOM-ACTIVATION.md](CLASSROOM-ACTIVATION.md) for its host setup. Rebuilding Vercel cannot add routes to an old API or gateway.
-
 ## Presentation route
 
-The [rehearsal clock](PRESENTATION.md) puts Geremi at **0:15–1:00** for the project's origins and **4:50–7:30** for the continuous live demo on slides 6–7. Juanro explains the exact ClickHouse count after Geremi shows the map. The measured PostgreSQL comparison closes the talk. There is **1:15** of margin for transitions.
-
-The scale result on slide 9 comes from the earlier synthetic app-event run, which reached 20 million distinct IDs in 79:41. The stage demonstration traces a single GPS update. The [full benchmark command](KAFKA.md#measuring-20-million-events-in-15-minutes) is available for a separate timed run.
+For the December 16 presentation follow [the timed Mac route](PRESENTATION.md). Use the Mac for the GPS fleet and the optional 50,000-event sample. Use the audited PC results for slide 9. The shared dashboard is optional and requires a reachable gateway. Verify both status and operations before describing it as live.
 
 ## One day before: update the host without losing its runs
 
@@ -57,26 +51,11 @@ The `WATCHDOG-PAUSE` flag stays present during rehearsal and benchmarks. A `.res
 
 ## 30 minutes before
 
-1. Start Docker and the local Atlas stack with Kafka and ClickHouse. Keep other producers and the watchdog paused and wait for pending events to drain.
-2. Open the offline presentation and a terminal on the Atlas host. The trace script uses the local ClickHouse connection settings already used by the benchmark.
-3. Rehearse the trace below. For the talk, prepare a fresh one-courier run and leave the script waiting at its Enter prompt.
+Open the [local deck](http://127.0.0.1:18416/plan-b.html) and walk through [the run sheet](PRESENTATION.md) with the operator. Check the actual retry receipt, the changing fleet count and the ID lookup. Start a fresh session for the talk. The speaker needs no terminal.
 
 ## Trace one GPS update
 
-Run from the checkout on the demo host. On Windows use `python`.
-
-```bash
-python3 scripts/trace_gps_event.py
-```
-
-1. The script starts a fresh one-courier run, waits for a position and pauses the simulator so the baseline stays visible. Open the map URL it prints. Keep the full URL. It opens the dashboard with `tour=off` and uses `trace` to identify the paused one-courier run. The new simulation becomes the run shown on that dashboard.
-2. On slide 6, Geremi points out the courier and its initial position, then presses Enter in the terminal. The script sends one synthetic GPS update to `/api/operations` and retries with the same event ID and content. Show HTTP 202 after Kafka commits and HTTP 200 on the retry.
-3. On slide 7, Geremi switches back to the map and points to the same courier, coordinates and UTC event time, including the date and milliseconds. Both screens use UTC. The dashboard refreshes automatically. If the demo stalls, Geremi uses the recorded coordinate pair on slide 7.
-4. At **7:30**, after Geremi shows the map, Juanro explains the exact ClickHouse count. The rehearsal returned one physical row and one distinct ID for the GPS event.
-
-The trace checks the run, city, courier, UTC timestamp and coordinates returned by the operations API. The SQL query verifies one physical row for that event ID and matches the stored time and position. The local trace checks the publication counter every 250 ms between ordinary two-second refreshes. When the publisher commits, the paused one-courier view refreshes even if its cached answer has time left. Other views keep their normal polling schedule. Avoid running a bulk load during the demo.
-
-The isolated rehearsal used courier `08e7467c` and event `640ac6c9`. The map moved from **40.408387, −3.708129** to **40.411387, −3.705129**. The identical retry returned 200. The SQL result contained one physical row and one distinct ID, and the dashboard showed the same new coordinates.
+The optional terminal trace is useful for troubleshooting on the standard Atlas stack. Run `python3 scripts/trace_gps_event.py` from the checkout, follow its prompts and check the same courier ID and UTC time. The presentation uses its own browser session and automatically scoped SQL.
 
 ## Slides 10–12 — Database comparison
 
@@ -122,6 +101,6 @@ Use a run present in that local instance; the benchmark lab and demo have indepe
 | A query stalls beyond 15 s | Switch to the prepared screenshot/output, clearly marked recorded |
 | A public dataset is missing | Skip it or show its missing state; never present simulation as that dataset |
 
-Live street tiles still need network access even on the local host. If tiles or the host are unavailable, use the embedded recorded map capture and identify it as recorded. The presentation's static resources work offline.
+The presentation Mac bundles its map. The standard dashboard can still request live street tiles. If tiles or the host are unavailable, use the embedded recorded map capture and identify it as recorded. The presentation's static resources work offline.
 
 After rehearsal, stop the fresh run, wait for pending 0 and keep its archive. Restore long-run generation only intentionally; never delete ClickHouse or queue volumes to reset the demo. To stop services while keeping data, use `docker compose -f compose.yaml --profile atlas --profile ai stop`.

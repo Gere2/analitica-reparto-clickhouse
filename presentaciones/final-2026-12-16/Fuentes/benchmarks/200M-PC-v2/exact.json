@@ -1,0 +1,8 @@
+{
+  "physical": 200000000,
+  "distinct_ids": 200000000,
+  "duplicates": 0,
+  "buckets": 1,
+  "query_example": "SELECT sum(n) physical,count() ids FROM\n      (SELECT event_id,count() n FROM (SELECT event_id FROM delivery_atlas.order_events UNION ALL SELECT event_id FROM delivery_atlas.app_events UNION ALL SELECT event_id FROM delivery_atlas.courier_positions) GROUP BY event_id)\n      SETTINGS max_threads=1, max_bytes_before_external_group_by=134217728",
+  "seconds": 3352.1923
+}

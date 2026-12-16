@@ -2,3 +2,6 @@
 *.pptx binary
 *.png binary
 *.sh text eol=lf
+*.command text eol=lf
+# Preserve original Windows and Mac measurements byte for byte.
+presentaciones/final-2026-12-16/Fuentes/benchmarks/** -text whitespace=cr-at-eol

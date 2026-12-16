@@ -1,0 +1,12 @@
+# Opt-in classroom controls. The base Compose file binds only to loopback.
+services:
+  clickhouse:
+    restart: "no"
+    healthcheck:
+      test: ["CMD", "clickhouse-client", "--host", "clickhouse", "--user", "demo", "--password", "demo", "--query", "SELECT 1"]
+  kafka:
+    restart: "no"
+  atlas:
+    restart: "no"
+    environment:
+      ATLAS_PRESENTATION_PORT: ${ATLAS_HTTP_PORT:-18416}
