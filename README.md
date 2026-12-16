@@ -6,7 +6,15 @@ Delivery Atlas is a fictional food-delivery platform whose analytical events are
 
 ## Presentation
 
-[Slides PDF](presentaciones/final-2026-12-16/02-Presentacion.pdf) · [Script and 20 questions PDF](presentaciones/final-2026-12-16/03-Guion-EN.pdf) · [Full team PDF](presentaciones/final-2026-12-16/Delivery-Atlas-15-min.pdf) · [Practice by speaker and test results](presentaciones/final-2026-12-16/README.md) · [Timed route](docs/PRESENTATION.md)
+**[View the 12 illustrated slides on GitHub](presentaciones/final-2026-12-16/02-Presentacion.pdf)** · [Slide overview](presentaciones/final-2026-12-16/Slides-preview.jpg) · [Slides and full script](presentaciones/final-2026-12-16/Delivery-Atlas-15-min.pdf) · [Script and 20 questions](presentaciones/final-2026-12-16/03-Guion-EN.pdf)
+
+The slides, screenshots and measurements below can be reviewed directly on GitHub without running the demo.
+
+- **GPS replay.** [Find the courier on the map](presentaciones/final-2026-12-16/Fuentes/Verificacion-16-dic/Illustrated-GPS.png) and [check the row counts](presentaciones/final-2026-12-16/Fuentes/Verificacion-16-dic/Illustrated-demo.json). The retry added zero events. ClickHouse returned 50,002 distinct GPS updates across 501 couriers.
+- **Hybrid ingestion.** [View the 50,000-event demo](presentaciones/final-2026-12-16/Fuentes/Verificacion-16-dic/Illustrated-hybrid.png) and [inspect the separate audit of 200 million events](presentaciones/final-2026-12-16/Fuentes/benchmarks/200M-PC-v2/exact.json).
+- **PostgreSQL and ClickHouse.** Compare the [latest position lookup](presentaciones/final-2026-12-16/Fuentes/benchmarks/gps/clickhouse-vs-postgresql-1m-2026-12-13.json) with [hourly counts](presentaciones/final-2026-12-16/Fuentes/benchmarks/gps/clickhouse-vs-postgresql-hourly-1m-2026-12-13.json) on the same million positions.
+
+[Interactive HTML](web/presentacion.html) · [Timed route](docs/PRESENTATION.md) · [Practice by speaker and test results](presentaciones/final-2026-12-16/README.md)
 
 Start Docker and open **Abrir Atlas.command** on the Mac. From another platform run `./scripts/start_presentation.sh` with Docker Compose and open [the local deck](http://127.0.0.1:18416/plan-b.html). The talk takes 13:45 plus 1:15 for transitions. The Mac runs its own Kafka, Atlas and ClickHouse stack. The [public slides](https://delivery-atlas-demo.vercel.app/presentacion) and [mobile script](https://delivery-atlas-demo.vercel.app/ensayo) work independently of the remote live dashboard.
 
