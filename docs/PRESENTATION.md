@@ -36,3 +36,9 @@ The PDF contains 12 slides, the script on pages 13–15, controls on page 16 and
 - [V2 delivery report](../presentaciones/final-2026-12-16/Fuentes/benchmarks/200M-PC-v2/resultado.json) covers 8 million simulated orders × 25 events. Two writers sent 40 million status changes via the API. Internal producers sent 40 million clicks and 120 million GPS positions directly to Kafka. The 40,000 batches each held 5,000 events. The last acknowledgement came at 2,955.15 s. ClickHouse showed all rows at 2,959.69 s. The difference is the remaining visibility delay after the last submission, not the latency of each event.
 - [Exact audit](../presentaciones/final-2026-12-16/Fuentes/benchmarks/200M-PC-v2/exact.json) finished 3,352.19 s from the start. All 200 million IDs were distinct across the three histories. This is a measurement of one run, not a universal exactly-once guarantee.
 - [Matched database tests](../benchmarks/gps/CROSS-DATABASE.md) use the same million positions. PostgreSQL won latest-position reads from history. ClickHouse won hourly grouping over the full history.
+
+## Small Docker hosts
+
+The presentation overlay limits the size of ClickHouse diagnostic files and stops collecting the high-volume internal traces and periodic metrics. The query log and warning and error files remain available. Existing tables and event history stay on the same volumes. The standard deployment and the original PC benchmark use their own configuration. Allow at least 2 GiB of free space inside Docker before starting the fleet.
+
+On an existing Mac installation, the old system.metric_log parts may still merge after collection is turned off. On our 2 GiB host, merges of this 1,435-column table repeatedly failed with code 241. We limited merges on that historical diagnostics table alone to 128–256 KiB and retained all 87,220 entries. This migration is unnecessary on a new stack. Keep the ingestion tables on the standard merge settings.
