@@ -6,7 +6,7 @@ Delivery Atlas is a fictional food-delivery platform whose analytical events are
 
 ## Presentation
 
-[Final team PDF](presentaciones/final-2026-12-16/Delivery-Atlas-15-min.pdf) · [English script and 20 questions](presentaciones/final-2026-12-16/Fuentes/presentaciones/final/SCRIPT-EN.md) · [Timed route](docs/PRESENTATION.md)
+[Slides PDF](presentaciones/final-2026-12-16/02-Presentacion.pdf) · [Script and 20 questions PDF](presentaciones/final-2026-12-16/03-Guion-EN.pdf) · [Full team PDF](presentaciones/final-2026-12-16/Delivery-Atlas-15-min.pdf) · [Practice by speaker and test results](presentaciones/final-2026-12-16/README.md) · [Timed route](docs/PRESENTATION.md)
 
 Start Docker and open **Abrir Atlas.command** on the Mac. From another platform run `./scripts/start_presentation.sh` with Docker Compose and open [the local deck](http://127.0.0.1:18416/plan-b.html). The talk takes 13:45 plus 1:15 for transitions. The Mac runs its own Kafka, Atlas and ClickHouse stack. The [public slides](https://delivery-atlas-demo.vercel.app/presentacion) and [mobile script](https://delivery-atlas-demo.vercel.app/ensayo) work independently of the remote live dashboard.
 

@@ -1,0 +1,77 @@
+{
+  "query": "SELECT count() AS gps_rows, uniqExact(event_id) AS unique_gps_ids,\n    uniqExact(p.courier_id) AS couriers,\n    countIf(event_id={id:UUID}) AS target_rows,\n    countIf(source='atlas-step5-fleet') AS generated_fleet_rows,\n    anyIf(toString(courier_id),event_id={id:UUID}) AS courier_id,\n    anyIf(toString(event_time),event_id={id:UUID}) AS event_time,\n    anyIf(latitude,event_id={id:UUID}) AS latitude,\n    anyIf(longitude,event_id={id:UUID}) AS longitude\n    FROM delivery_atlas.courier_positions AS p WHERE simulation_run_id={run:UUID}",
+  "runs": [
+    {
+      "source": "webkit",
+      "run": "951dd664-1bfc-4459-a08d-26c7bcfd0c3b",
+      "event": "3b75dd86-57ec-433c-a80c-7d17b1a4b3c2",
+      "first": 202,
+      "retry": 200,
+      "retryAccepted": 0,
+      "counts": {
+        "physical": 1,
+        "distinct_ids": 1,
+        "matches": 1
+      },
+      "readback": {
+        "gps_rows": 50002,
+        "unique_gps_ids": 50002,
+        "couriers": 501,
+        "target_rows": 1,
+        "generated_fleet_rows": 50000,
+        "courier_id": "9f71a7b6-8186-5141-880f-ad8cc62d9b59",
+        "event_time": "2026-12-16 11:50:22.770",
+        "latitude": 40.411387,
+        "longitude": -3.705129
+      }
+    },
+    {
+      "source": "chromium",
+      "run": "91e3af62-c166-42b9-999d-8f0564c3903a",
+      "event": "e0942a55-b145-4763-9fa5-d969533040f2",
+      "first": 202,
+      "retry": 200,
+      "retryAccepted": 0,
+      "counts": {
+        "physical": 1,
+        "distinct_ids": 1,
+        "matches": 1
+      },
+      "readback": {
+        "gps_rows": 50002,
+        "unique_gps_ids": 50002,
+        "couriers": 501,
+        "target_rows": 1,
+        "generated_fleet_rows": 50000,
+        "courier_id": "3d40b73e-ba2f-5ca9-8acf-3302181874f9",
+        "event_time": "2026-12-16 11:50:52.444",
+        "latitude": 40.411387,
+        "longitude": -3.705129
+      }
+    },
+    {
+      "source": "timed",
+      "run": "95fae484-6161-4050-b45a-2b3e9ffe2e46",
+      "event": "a44d3f46-0050-4073-afc7-80f24128cd21",
+      "counts": {
+        "physical": 1,
+        "distinct_ids": 1,
+        "matches": 1
+      },
+      "first": 202,
+      "retry": 200,
+      "retryAccepted": 0,
+      "readback": {
+        "gps_rows": 50002,
+        "unique_gps_ids": 50002,
+        "couriers": 501,
+        "target_rows": 1,
+        "generated_fleet_rows": 50000,
+        "courier_id": "4394b4d2-966e-5ddf-b133-68279d74f63e",
+        "event_time": "2026-12-16 11:57:01.724",
+        "latitude": 40.411387,
+        "longitude": -3.705129
+      }
+    }
+  ]
+}
