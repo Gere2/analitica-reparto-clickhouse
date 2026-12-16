@@ -1,6 +1,8 @@
 # Opt-in classroom controls. The base Compose file binds only to loopback.
 services:
   clickhouse:
+    volumes:
+      - ./clickhouse-presentation.xml:/etc/clickhouse-server/config.d/presentation.xml:ro
     restart: "no"
     healthcheck:
       test: ["CMD", "clickhouse-client", "--host", "clickhouse", "--user", "demo", "--password", "demo", "--query", "SELECT 1"]

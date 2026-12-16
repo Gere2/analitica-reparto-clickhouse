@@ -1,0 +1,15 @@
+<clickhouse>
+    <!-- Classroom profile only. Keep query_log and rotating diagnostic files. -->
+    <logger>
+        <level>warning</level>
+        <size>10M</size>
+        <count>2</count>
+    </logger>
+    <mark_cache_size>16777216</mark_cache_size>
+    <query_metric_log remove="1"/>
+    <metric_log remove="1"/>
+    <asynchronous_metric_log remove="1"/>
+    <text_log remove="1"/>
+    <trace_log remove="1"/>
+    <processors_profile_log remove="1"/>
+</clickhouse>
