@@ -60,20 +60,23 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(payload)
 
     def do_POST(self):
-        if self.path != '/api/classroom-order':
+        gps = self.path == '/api/gps-demo'
+        if not gps and self.path != '/api/classroom-order':
             return self.send_json(405, {'error': 'Write route unavailable'})
         if not hmac.compare_digest(self.headers.get('Authorization', ''), 'Bearer ' + TOKEN):
             return self.send_json(401, {'error': 'Unauthorized access'})
         self.connection.settimeout(15)
         try:
             size = int(self.headers.get('Content-Length', '0'))
-            if not 0 < size <= 2048:
-                return self.send_json(413, {'error': 'Order is too large'})
+            if not 0 < size <= (256 if gps else 2048):
+                return self.send_json(413, {'error': 'Request is too large'})
             payload = self.rfile.read(size)
             body = json.loads(payload)
             if not isinstance(body, dict):
                 raise ValueError('Send an order object')
-            req = Request(BACKEND + '/api/classroom-order', data=payload,
+            if gps and (set(body) != {'action', 'key'} or body['action'] not in ('inspect', 'send', 'retry')):
+                return self.send_json(400, {'error': 'Invalid presenter request.'})
+            req = Request(BACKEND + self.path, data=payload,
                           headers={'Content-Type': 'application/json'}, method='POST')
             with urlopen(req, timeout=12) as response:
                 self.send_json(response.status, json.load(response))
@@ -81,9 +84,9 @@ class Handler(BaseHTTPRequestHandler):
             with error:
                 self.send_json(error.code, json.loads(error.read()))
         except (ValueError, TypeError):
-            self.send_json(400, {'error': 'Invalid classroom order'})
+            self.send_json(400, {'error': 'Invalid request'})
         except Exception:
-            self.send_json(503, {'error': 'Connection interrupted. Retry the same order.'})
+            self.send_json(503, {'error': 'Connection interrupted. Retry the same request.'})
 
     def do_PUT(self):
         self.send_json(405, {'error': 'Method unavailable'})

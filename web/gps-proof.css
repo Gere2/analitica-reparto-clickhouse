@@ -1,0 +1,89 @@
+/* Only the final GPS view. The operator keeps the same Next/Back position. */
+body[data-gps-step="5"] #tracking,
+body[data-gps-step="5"] #gps-show>.section-head,
+body[data-gps-step="5"] #gps-show>.gps-receipts{display:none!important}
+body[data-gps-step="5"] #gps-session{padding:0}
+#gps-proof{font-variant-numeric:tabular-nums;--mono:ui-monospace,Menlo,monospace}
+#fleet-stats{display:flex;align-items:center;gap:clamp(20px,4vw,85px);padding:16px 0}
+#fleet-stats div{display:grid;font-size:clamp(13px,1.08vw,16px);color:var(--muted)}
+#fleet-stats strong{color:var(--green);font-size:clamp(25px,2.7vw,41px);line-height:1.13;letter-spacing:-.04em}
+#fleet-status{display:flex;align-items:center;gap:7px;margin-left:auto;color:var(--green);font-weight:650;font-size:16px}
+#fleet-status:before{content:'';width:10px;height:10px;border-radius:100%;background:currentColor}
+#fleet-status[data-phase="running"]:before{background:#1d9453;box-shadow:0 0 0 5px #1d945321}
+#fleet-status[data-phase="error"],#proof-warning{color:var(--error)}
+#fleet-city{position:relative;overflow:hidden;isolation:isolate;border-radius:10px;background:#e2ece1;border:1px solid #cbdbcc;height:clamp(250px,calc(100dvh - 211px),760px)}
+#fleet-city img,#fleet-city canvas{position:absolute;inset:0;width:100%;height:100%;max-width:none;transform-origin:top left;pointer-events:none}
+#fleet-city img{filter:saturate(.58);opacity:.73}
+#gps-proof[data-mode="result"] #fleet-city{height:clamp(210px,calc(100dvh - 355px),610px)}
+.city-title,.city-credit{position:absolute;background:#fffef9eb;color:#172e22}
+.city-title{top:12px;left:12px;border-radius:6px;padding:5px 12px;font-size:18px;font-weight:700;box-shadow:0 1px 5px #1235}
+.city-title small{font-weight:500;font-size:14px;margin-left:4px}
+.city-credit{bottom:0;right:0;padding:1px 5px;font-size:11px}
+#fleet-caption{display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:14px;color:#365344;margin:8px 0 10px}
+#fleet-key:before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:#046153;margin-right:8px}
+#gps-proof[data-mode="result"] #fleet-key:before{background:#ffcb48;border:1px solid #835b16}
+#fleet-info{position:fixed;top:82px;right:var(--edge);width:var(--guide-width);padding:0 8px;max-height:calc(100dvh - 370px);overflow:auto}
+#target-header,#fleet-list>div,.recheck,#proof-query>div{display:flex;justify-content:space-between;align-items:center;gap:6px}
+#target-header{font-weight:650;font-size:clamp(16px,1.42vw,21px)}
+#target-id{background:#ffebb4;color:#684409;font:700 clamp(17px,1.5vw,22px) var(--mono);padding:6px;border-radius:5px}
+#target-receipts{padding:8px 0 15px;border-bottom:1px solid #cdd9cd;color:var(--green);font-size:clamp(13px,1.1vw,16px);font-weight:550}
+#fleet-sample h3{margin:17px 0 9px;font-size:16px;font-weight:650}
+#fleet-list>div{font-size:14px;color:var(--muted);padding:5px 0}
+#fleet-list strong{font:600 16px var(--mono);color:#205446}
+#proof-data dl{display:flex;margin:14px 0;gap:14px}
+#proof-data dl>div{flex:1}
+#proof-data dl>div+div{padding-left:16px;border-left:1px solid #cdd9cd}
+#proof-data dt{font-size:15px;color:var(--muted);font-weight:550}
+#proof-data dd{margin:0;color:var(--green);line-height:1.08;font-size:clamp(34px,3.8vw,54px);font-weight:680}
+#gps-proof[data-verified="false"] #proof-data dd{color:var(--error)}
+#gps-stored>div{background:#e2ede0;color:#194433;border-radius:7px;padding:11px;font-size:17px;margin:6px 0}
+#gps-stored b{display:block;font-size:clamp(12px,1vw,15px);margin-bottom:5px}
+.recheck{color:var(--muted);margin-top:12px}
+#proof-refresh,#proof-open{font-size:14px;font-weight:600;min-height:32px;padding:4px 9px}
+.proof-code{position:relative;margin:0 0 6px}
+#proof-open{position:absolute;top:9px;right:10px;text-decoration:underline;text-underline-offset:3px;background:transparent;color:#fff;border:0}
+#gps-proof .proof-code pre{background:#142f25;color:#eefff0;margin:0;padding:13px 18px;font:clamp(12px,1.16vw,18px)/1.47 var(--mono)}
+.proof-code b{color:#9fe0bd}
+.proof-code mark{background:transparent;color:#ffe098;font-weight:700}
+#proof-query{width:min(94vw,990px);max-height:92vh;padding:20px;color:var(--ink);border:0;border-radius:14px}
+#proof-query::backdrop{background:#0b211bbb}
+#proof-query p{font:14px/1.6 var(--mono);overflow-wrap:anywhere}
+#proof-query pre{font-size:clamp(12px,1.2vw,17px)}
+#proof-warning{font-size:15px;font-weight:600;margin:8px 0}
+body[data-gps-step="5"] #guide-next{padding-inline:10px}
+@media(min-width:931px) and (max-height:690px){
+ #fleet-info{top:71px;max-height:calc(100dvh - 303px)}
+ #fleet-sample h3{margin:9px 0 6px}#fleet-list>div{padding:3px 0}
+ #fleet-stats{padding:10px 0}#fleet-list>div:nth-child(n+5){display:none}
+ #target-receipts{padding:7px 0}#proof-data dl{margin:6px 0}
+ #gps-stored>div{padding:7px}#gps-stored b{margin-bottom:1px}
+ #fleet-caption{font-size:13px}
+}
+@media(max-width:930px),(max-height:570px){
+ body[data-gps-step="5"] .shell{padding-bottom:0}
+ body[data-gps-step="5"] #gps-guide{position:static;max-height:none;max-width:none;margin:6px auto 10px;width:calc(100% - 32px);border-radius:12px;box-shadow:none}
+ #fleet-city,#gps-proof[data-mode="result"] #fleet-city{height:clamp(190px,32dvh,410px)}
+ #fleet-info{position:static;width:auto;max-height:none;padding:0}
+ #fleet-stats{gap:10px;justify-content:space-between;padding:8px 0;flex-wrap:wrap}
+ #fleet-stats div{font-size:12px}#fleet-stats strong{font-size:23px}
+ #fleet-sample{display:none}
+ #target-receipts{padding:3px 0;font-size:13px}
+ #fleet-caption{font-size:12px;margin:4px 0 8px}
+ #proof-data dl{margin:4px 0}#proof-data dl>div{display:flex;align-items:center;gap:8px}
+ #proof-data dd{font-size:23px}#proof-data dt{font-size:13px}
+ #gps-stored>div{padding:6px 8px;font-size:14px;margin:0}#gps-stored b{margin:0}
+ .recheck{margin:3px 0}
+ #fleet-clock{display:none}
+ #fleet-status{font-size:13px}
+ #gps-proof .proof-code pre{font-size:11px;padding:8px 10px}
+ #proof-open{top:2px;right:3px;font-size:12px}
+}
+@media(max-width:600px){
+ #fleet-stats div{max-width:29%;line-height:1.2}
+ #fleet-stats strong{font-size:20px}
+ #fleet-stats{gap:4px}
+ #fleet-status{font-size:11px;gap:4px}
+ #fleet-status:before{width:7px;height:7px}
+ #gps-proof .proof-code pre{font-size:10px}
+ .city-title{font-size:14px;top:6px;left:6px;padding:3px 8px}
+}

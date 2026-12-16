@@ -45,6 +45,13 @@ class ClassroomGatewayTest(unittest.TestCase):
                 self.assertEqual(call('/api/classroom-order','PUT',{})[0],405)
                 self.assertEqual(call('/api/classroom-open','POST',{})[0],405)
                 self.assertEqual(call('/api/classroom-order','POST',{'text':'x'*2048})[0],413)
+                self.assertEqual(call('/api/live-scale','POST',{'action':'start'})[0],405)
+                self.assertEqual(call('/api/gps-demo','POST',{'action':'fleet_tick','key':'a'*22})[0],400)
+                self.assertEqual(call('/api/gps-host','POST',{'action':'open'})[0],405)
+                self.assertEqual(call('/api/gps-demo','POST',{},False)[0],401)
+                self.assertEqual(call('/api/gps-demo','POST',{'key':'x'*257})[0],413)
+                self.assertEqual(call('/api/gps-demo','POST',{'action':'send','key':'a'*22})[0],202)
+                self.assertEqual(call('/api/gps-demo?key=private','POST',{})[0],405)
         finally:
             for server in (gateway,backend):
                 server.shutdown()

@@ -1,4 +1,5 @@
 """Opt-in SQL validation against the dedicated marked GPS benchmark lab."""
+import base64
 import csv
 import gzip
 import os
@@ -20,7 +21,11 @@ class GPSIntegrationTests(unittest.TestCase):
     def test_real_gzip_run_export_counts_all_tables_and_verifies_an_existing_archive(self):
         gps.lab_url(os.environ['GPS_BENCHMARK_TEST_URL'])
         run=str(uuid4());lab.load(lab.admin_client(),run)
-        with tempfile.TemporaryDirectory() as temporary, patch.object(exporter,'CLICKHOUSE',gps.LAB_URL.rstrip('/')):
+        # Both the endpoint and the read-only identity must belong to this disposable lab.
+        reader = gps.Client()
+        auth = base64.b64encode(f'{reader.user}:{reader.password}'.encode()).decode()
+        with tempfile.TemporaryDirectory() as temporary, patch.multiple(
+                exporter, CLICKHOUSE=gps.LAB_URL.rstrip('/'), AUTH=auth):
             target=Path(temporary)/'verified-run'
             first=exporter.export(run,target)
             self.assertEqual(first['tables']['courier_positions']['rows'],12)

@@ -42,9 +42,10 @@ module.exports = async (req, res) => {
   res.setHeader('Cache-Control','no-store');
   const query = new URL(req.url, 'https://atlas.invalid').searchParams;
   const endpoint = req.query?.endpoint || query.get('endpoint') || req.url.split('?')[0].replace('/api/','');
-  const orderWrite=endpoint==='classroom-order'&&req.method==='POST';
-  if(req.method!=='GET'&&!orderWrite||endpoint==='classroom-order'&&!orderWrite) return res.status(405).json({error:'Method unavailable'});
-  if(!routes.has(endpoint)) return res.status(404).json({error:'Route not available'});
+  const gps = endpoint === 'gps-demo';
+  const write = gps || endpoint === 'classroom-order';
+  if(req.method !== (write ? 'POST' : 'GET')) return res.status(405).json({error:'Method unavailable'});
+  if(!gps && !routes.has(endpoint)) return res.status(404).json({error:'Route not available'});
   const origin = process.env.ATLAS_SHARE_ORIGIN;
   const token = process.env.ATLAS_SHARE_TOKEN;
   if(!origin || !token) {
@@ -81,14 +82,26 @@ module.exports = async (req, res) => {
       if(p.has('city')&&((p.get('country')||'ES')==='ALL'||! /^[A-Z0-9_-]{2,10}$/.test(p.get('city'))))return invalid();
     }
     let payload;
-    if(orderWrite){
+    if(write){
       payload=typeof req.body==='string'?req.body:JSON.stringify(req.body);
-      if(!payload||Buffer.byteLength(payload)>2048)return res.status(413).json({error:'Order is too large'});
+      if(!payload||Buffer.byteLength(payload)>(gps?256:2048))return res.status(413).json({error:'Request is too large'});
+      if(gps){
+        let body;
+        try { body=JSON.parse(payload); } catch { return res.status(400).json({error:'Invalid presenter request.'}); }
+        if(!body || Object.keys(body).sort().join(',')!=='action,key' ||
+          !['inspect','send','retry'].includes(body.action) ||
+          typeof body.key!=='string' || !/^[\w-]{22}$/.test(body.key))
+          return res.status(400).json({error:'Invalid presenter code or action.'});
+        payload=JSON.stringify(body);
+      }
     }
     const analytical=['journey','performance','benchmark','historical'].includes(endpoint);
     contactingGateway = true;
-    const response = await fetch(target,{method:orderWrite?'POST':'GET',body:payload,headers:{Authorization:'Bearer '+token,...(orderWrite?{'Content-Type':'application/json'}:{})},signal:AbortSignal.timeout(analytical?25000:12000),redirect:'error'});
+    const response = await fetch(target,{method:write?'POST':'GET',body:payload,headers:{Authorization:'Bearer '+token,...(write?{'Content-Type':'application/json'}:{})},signal:AbortSignal.timeout(analytical?25000:12000),redirect:'error'});
     upstreamStatus = response.status;
+    if (gps && [200,202,400,403,409].includes(upstreamStatus)) {
+      return res.status(upstreamStatus).json(await response.json());
+    }
     const classroom = endpoint === 'classroom' || endpoint === 'classroom-order';
     if (!response.ok && !classroom) {
       logFailure(endpoint, 'upstream_http', upstreamStatus);

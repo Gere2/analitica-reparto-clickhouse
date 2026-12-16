@@ -1,0 +1,32 @@
+{
+  "run": "f5f49a5a-966a-4357-93a8-87d8bc3fefbf",
+  "phase": "verified",
+  "target": 200000,
+  "ack": 200000,
+  "n": 200000,
+  "orders": 40000,
+  "clicks": 40000,
+  "gps": 120000,
+  "batches": 40,
+  "elapsed": 31.817,
+  "ids": 200000,
+  "duplicates": 0,
+  "api": 40000,
+  "direct": 160000,
+  "visible_s": 31.662,
+  "delivered": 8000,
+  "fleet": 1000,
+  "location": "Mac \u00b7 local Atlas classroom demo, synthetic Madrid data",
+  "sample_couriers": 36,
+  "control_sql": "SELECT count() physical,uniqExact(event_id) distinct_ids,uniqExact(order_id) orders, countIf(kind='order_events' AND status='delivered') delivered,uniqExactIf(courier_id,kind='courier_positions') couriers FROM (SELECT event_id,order_id,'app_events' AS kind,'' AS status,toUUID('00000000-0000-0000-0000-000000000000') AS courier_id FROM delivery_atlas.app_events WHERE simulation_run_id='f5f49a5a-966a-4357-93a8-87d8bc3fefbf' UNION ALL SELECT event_id,order_id,'courier_positions' AS kind,'' AS status,courier_id FROM delivery_atlas.courier_positions WHERE simulation_run_id='f5f49a5a-966a-4357-93a8-87d8bc3fefbf' UNION ALL SELECT event_id,order_id,'order_events' AS kind,status,courier_id FROM delivery_atlas.order_events WHERE simulation_run_id='f5f49a5a-966a-4357-93a8-87d8bc3fefbf') SETTINGS max_threads=1 FORMAT JSONEachRow",
+  "control_result": {
+    "physical": 200000,
+    "distinct_ids": 200000,
+    "orders": 8000,
+    "delivered": 8000,
+    "couriers": 1000
+  },
+  "elapsed_definition": "Classroom run, seconds from start through ID and delivery queries. Includes generation and pacing.",
+  "api_writers": 1,
+  "direct_consumers": 1
+}

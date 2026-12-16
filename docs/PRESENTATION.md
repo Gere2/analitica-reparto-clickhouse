@@ -1,29 +1,38 @@
-# Delivery Atlas final presentation
+# Delivery Atlas · 16 December 2026
 
-The 15-minute presentation follows one simulated GPS update from Kafka to ClickHouse and onto the map. The opening explains the project's origins in one minute. Yago presents batches and the team closes with the measured PostgreSQL comparison.
+[Team PDF](../presentaciones/final-2026-12-16/Delivery-Atlas-15-min.pdf) · [Script, controls and 20 questions](../presentaciones/final-2026-12-16/Fuentes/presentaciones/final/SCRIPT-EN.md) · [Mobile rehearsal](https://delivery-atlas-demo.vercel.app/ensayo)
 
-[Team PDF with slides 1–12 and script on pages 13–15](../presentaciones/final-2026-12-13/Delivery-Atlas-Presentation.pdf) · [Open the interactive slides](../presentaciones/final-2026-12-13/Delivery-Atlas.html) · [English script](../presentaciones/final-2026-12-13/SCRIPT-EN.md) · [Live demo guide](DEMO-GUIDE.md)
-
-Use the PDF that opens with “Follow one GPS event from Kafka to the map”. Older 14-slide attachments have a different speaking order. Open the self-contained HTML in a browser. Use arrows to advance, **N** for notes, **O** for the slide index and **F** for fullscreen.
+The PDF contains 12 slides, the script on pages 13–15, controls on page 16 and questions on pages 17–20. Anuar speaks on slide 2 despite the original footer. Geremi presents slide 9.
 
 | Clock | Slides | Speaker | Subject |
 |---|---:|---|---|
 | 0:00–0:15 | 1 | Yago | Introduce the event we will follow |
-| 0:15–1:00 | 2 | Geremi | Public data, the mixed workload and the SQLite outbox |
+| 0:15–1:00 | 2 | Anuar | Public data, the mixed workload and the SQLite outbox |
 | 1:00–2:15 | 3 | Anuar | The Kafka, ClickHouse and dashboard checkpoints |
 | 2:15–4:50 | 4–5 | Yago | Batches of 5,000, two requests in flight and measured throughput |
 | 4:50–6:35 | 6 | Geremi | Live trace, send a GPS update and retry the same payload |
 | 6:35–7:30 | 7 | Geremi | Show the same courier, new point and event time on the map |
 | 7:30–8:20 | 7 | Juanro | Explain the exact ClickHouse count after the live demo |
 | 8:20–9:30 | 8 | Juanro | MergeTree history and prepared courier state |
-| 9:30–10:30 | 9 | Anuar | The verified 20-million-event run and the 15-minute target |
+| 9:30–10:30 | 9 | Geremi | Two Kafka routes, the 15-minute checkpoint and the audited PC result |
 | 10:30–11:25 | 10 | Anuar | Same-data database comparison |
 | 11:25–12:30 | 11 | Juanro | PostgreSQL for latest-position reads |
 | 12:30–13:45 | 12 | Yago | ClickHouse for historical aggregation, then closing |
 | 13:45–15:00 | — | Team | Margin for transitions throughout the talk |
 
+## Rehearsal and live presentation
+
+1. Start Docker with Compose and allow at least 2 GiB free disk space for the demonstrations after the images are built. Open **Abrir Atlas.command** on the Mac or run `./scripts/start_presentation.sh`. The first build needs internet access to obtain images and dependencies. Keep this stack running for the talk. No tunnel is needed.
+2. Open [the local presentation](http://127.0.0.1:18416/plan-b.html). If the existing presentation app already owns this port, use that app or start an isolated rehearsal with `ATLAS_HTTP_PORT=18418 ./scripts/start_presentation.sh` and use the printed URL. The public slides advance without contacting the Mac.
+3. At 4:50 press → on slide 6. Check the starting position. At 5:20 send one update. Read the actual Kafka receipt. At 6:00 repeat the same event, expecting HTTP 200 and zero new events. At 6:35 display the two points and UTC time.
+4. At 7:00 advance to the fleet. Up to ten batches of 5,000 synthetic GPS positions enter through the local Atlas store. ClickHouse supplies the counts and the 501 couriers. At 7:12 choose **Find our event**. The query checks the full event ID within this run. The two initial positions bring the final count to 50,002. Leave the SQL for Juanro at 7:30. Slide 7 shows a different rehearsal, so its IDs differ. Close the SQL panel and advance.
+5. At 9:30 the PC results are ready to explain. Only if on time, press **B** for a separate, bounded 50,000-event hybrid run. At 9:45 press → to return to the measured PC results. If skipping the sample, start with “The fleet you just saw used the API to handle retries. Under heavy load, it became a bottleneck, so we split the traffic.” In both cases hand off to Anuar at 10:30.
+6. If the local stack is unavailable, use [the slides](https://delivery-atlas-demo.vercel.app/presentacion) or the PDF. Identify the example as a previous run. Stop the new stack after the talk with `./scripts/start_presentation.sh stop` using the same port setting. Volumes are preserved.
+
 ## Evidence
 
-- [Trace command and rehearsal](DEMO-GUIDE.md#trace-one-gps-update) follow one event ID through Kafka and ClickHouse, then match the coordinates and UTC timestamp on the dashboard for the same courier.
-- The [full run](../benchmarks/kafka/live-20m-2026-12-13.json) reached 20 million synthetic app events in 79:41 with 20 million distinct IDs and zero pending. The Windows report kept a failed receipt check after retries. Its HTTP counts include 19,980,000 newly accepted events and 20,000 already seen. The SQL count verifies the stored IDs. The [optimized local disk run](../benchmarks/kafka/ingestion-speed-2026-12-13.json) reached 28,232 events/s over 240,000 events. The full 15-minute target requires about 22,222 events/s and a separate timed verification.
-- The [head-to-head GPS tests](../benchmarks/gps/CROSS-DATABASE.md) used the same million positions. With two readers, PostgreSQL served the latest-position query faster, and ClickHouse served the count by hour and courier faster. The tests measured reads.
+- [Two GPS sessions](../presentaciones/final-2026-12-16/Fuentes/benchmarks/GPS-Clase.json) show the same target once per run. A single lookup establishes only the target's multiplicity.
+- [Same PC at 900 seconds](../presentaciones/final-2026-12-16/Fuentes/benchmarks/PC-15-min.csv) shows V1 at 123,905,000 and V2 at 88,415,000. V1 led by 35,490,000 but stopped before its final audit.
+- [V2 delivery report](../presentaciones/final-2026-12-16/Fuentes/benchmarks/200M-PC-v2/resultado.json) covers 8 million simulated orders × 25 events. Two writers sent 40 million status changes via the API. Internal producers sent 40 million clicks and 120 million GPS positions directly to Kafka. The 40,000 batches each held 5,000 events. The last acknowledgement came at 2,955.15 s. ClickHouse showed all rows at 2,959.69 s. The difference is the remaining visibility delay after the last submission, not the latency of each event.
+- [Exact audit](../presentaciones/final-2026-12-16/Fuentes/benchmarks/200M-PC-v2/exact.json) finished 3,352.19 s from the start. All 200 million IDs were distinct across the three histories. This is a measurement of one run, not a universal exactly-once guarantee.
+- [Matched database tests](../benchmarks/gps/CROSS-DATABASE.md) use the same million positions. PostgreSQL won latest-position reads from history. ClickHouse won hourly grouping over the full history.

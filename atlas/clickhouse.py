@@ -20,6 +20,10 @@ class ClickHouse:
     def execute(self, sql, params=None):
         settings = {'date_time_input_format': 'best_effort', 'async_insert': '0',
                     'wait_end_of_query': '1', 'max_threads':'2', **(params or {})}
+        if os.getenv('ATLAS_PRESENTATION_PORT') and sql.startswith('INSERT INTO delivery_atlas.'):
+            # Projector Mac (2 GiB Docker): parse a single 5k-event batch at a time.
+            settings.update(input_format_parallel_parsing='0',max_insert_threads='1',
+                            max_insert_block_size='5000',max_threads='1')
         request = Request(self.url+'/?'+urlencode(settings), data=sql.encode(),
                           headers={'Authorization': 'Basic '+self.auth})
         try:
@@ -109,13 +113,21 @@ class ClickHouse:
             if payloads:
                 self.execute('INSERT INTO delivery_atlas.'+stream+' FORMAT JSONEachRow\n'+'\n'.join(payloads), settings)
 
-    def operations(self, run_id):
+    def couriers(self, run_id, courier_id=None):
         params={'param_run':run_id}
-        couriers=self.query("SELECT toString(courier_id) AS courier_id,toString(order_id) AS order_id,"
+        scope=''
+        if courier_id is not None:
+            params['param_courier']=courier_id
+            scope=' AND p.courier_id={courier:UUID}'
+        return self.query("SELECT toString(courier_id) AS courier_id,toString(order_id) AS order_id,"
             "city_id,latitude,longitude,speed_kmh,accuracy_m,toString(event_time) AS event_time,"
             "toString(ingested_at) AS ingested_at,dateDiff('millisecond',p.event_time,now64(3)) AS age_ms,"
             "dateDiff('millisecond',p.event_time,p.ingested_at) AS receipt_delay_ms "
-            "FROM delivery_atlas.courier_latest AS p WHERE simulation_run_id={run:UUID} ORDER BY courier_id LIMIT 150",params)
+            "FROM delivery_atlas.courier_latest AS p WHERE simulation_run_id={run:UUID}"+scope+" ORDER BY courier_id LIMIT 150",params)
+
+    def operations(self, run_id):
+        params={'param_run':run_id}
+        couriers=self.couriers(run_id)
         orders=self.query("SELECT toString(order_id) AS order_id,toString(courier_id) AS courier_id,"
             "city_id,restaurant_id,status,amount_minor,currency,pickup_lat,pickup_lon,dropoff_lat,dropoff_lon,"
             "toString(order_created_at) AS order_created_at,toString(promised_delivery_at) AS promised_delivery_at,"

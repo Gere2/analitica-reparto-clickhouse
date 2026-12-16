@@ -49,6 +49,29 @@ test('classroom POST size and unrelated write routes remain bounded',async()=>{
 });
 
 const unavailableMessage = 'The demo server is not available. It will be retried.';
+test('GPS presenter forwards only a fixed action, never an arbitrary event or host control',async()=>{
+  const {proxy,response,calls}=fixture(()=>Response.json({receipt:{accepted:1}},{status:202}));
+  const key='a'.repeat(22), body={action:'send',key};
+  for(const [url,payload,code] of [
+    ['/api/gps-host',body,405],['/api/operations',body,405],
+    ['/api/live-scale',{action:'start',target:50000},405],
+    ['/api/gps-demo',{...body,action:'fleet_tick'},400],
+    ['/api/gps-demo',{...body,action:'fleet_view'},400],
+    ['/api/gps-demo',{...body,action:'open'},400],
+    ['/api/gps-demo',{...body,event_id:'provided'},400],
+    ['/api/gps-demo?key=private',body,400],
+    ['/api/gps-demo',{action:'retry',key:'x'},400],
+    ['/api/gps-demo','x'.repeat(257),413]
+  ]){
+    await proxy({method:'POST',url,body:payload},response);
+    assert.equal(response.code,code);
+  }
+  assert.equal(calls.length,0);
+  await proxy({method:'POST',url:'/api/gps-demo',body},response);
+  assert.equal(response.code,202);
+  assert.deepEqual(JSON.parse(calls[0].options.body),body);
+  assert.equal(calls[0].url,'https://validation-only.trycloudflare.com/api/gps-demo');
+});
 const track = {method:'GET', url:'/api/track?courier_id=private-courier'};
 for (const [reason, fail, upstreamStatus] of [
   ['dns', () => {throw new TypeError('private host', {cause:{code:'ENOTFOUND'}});}],

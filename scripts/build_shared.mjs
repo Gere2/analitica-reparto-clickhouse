@@ -10,6 +10,8 @@ await writeFile('shared-public/index.html',html);
 await Promise.all(['css','js'].map(ext=>copyFile('web/atlas-dashboard.'+ext,'shared-public/atlas-dashboard.'+ext)));
 
 await copyFile('web/atlas-map.js','shared-public/atlas-map.js');
+await copyFile('web/gps-guide.js','shared-public/gps-guide.js');
+await Promise.all(['js','css'].map(ext=>copyFile('web/gps-demo.'+ext,'shared-public/gps-demo.'+ext)));
 await Promise.all(['html','css','js'].map(ext=>copyFile('web/analytics.'+ext,'shared-public/analytics.'+ext)));
 await cp('web/vendor/leaflet','shared-public/vendor/leaflet',{recursive:true});
 
@@ -23,3 +25,19 @@ await cp('web/vendor/qrcode','shared-public/vendor/qrcode',{recursive:true});
 await cp('web/assets','shared-public/assets',{recursive:true});
 
 await Promise.all(['html','css','js'].map(ext=>copyFile('web/guided-demo.'+ext,'shared-public/guided-demo.'+ext)));
+
+// Independent of the live API, so the script remains usable while the host is offline.
+for (const name of ['ensayo.html','presentacion.html']) {
+  await copyFile('web/' + name, 'shared-public/' + name);
+}
+
+// The host controls and local generator are deliberately excluded from this build.
+for (const ext of ['css', 'js']) {
+  await copyFile('web/shared-availability.' + ext, 'shared-public/shared-availability.' + ext);
+}
+for (const page of ['index.html', 'guided-demo.html']) {
+  const path = 'shared-public/' + page;
+  const source = await readFile(path, 'utf8');
+  await writeFile(path, source.replace('</head>',
+    '<link rel="stylesheet" href="/shared-availability.css"><script defer src="/shared-availability.js"></script></head>'));
+}

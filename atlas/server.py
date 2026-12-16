@@ -10,6 +10,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 from atlas.classroom import Classroom
+from atlas.gps_demo import GPSDemo
 from atlas.clickhouse import ClickHouse
 from atlas.contract import validate_batch, KINDS, ACTIONS
 from atlas.store import Conflict, Full, Unavailable
@@ -120,6 +121,13 @@ class Publisher:
 
 def make_handler(store, ch, publisher, simulator, event_batch_size=MAX_BATCH):
     classroom = Classroom(store, simulator, ch)
+    gps_demo = GPSDemo(store, ch)
+    local_port = os.getenv('ATLAS_PRESENTATION_PORT')
+    local_host = f'127.0.0.1:{local_port}' if local_port in ('18416', '18418') else None
+    live_scale = None
+    if local_host:
+        from atlas.live_scale import LiveScale
+        live_scale = LiveScale(ch, store)
     operations_reader = OperationsReader(ch)
     analytics_reader = AnalyticsReader(ch)
     benchmark_enabled = os.environ.get('ATLAS_ENABLE_ORDER_BENCHMARK') == '1'
@@ -141,19 +149,57 @@ def make_handler(store, ch, publisher, simulator, event_batch_size=MAX_BATCH):
 
         def do_POST(self):
             route=urlparse(self.path).path
+            if live_scale and self.path == '/api/live-scale':
+                if (self.headers.get('Host') != local_host
+                        or self.headers.get('Origin') != 'http://' + local_host
+                        or self.headers.get('X-Atlas-Host')!='present'
+                        or self.headers.get_content_type()!='application/json'):
+                    return self.send_json({'error':'Use the local demo.'},403)
+                self.connection.settimeout(4)
+                try:
+                    size=int(self.headers.get('Content-Length',0))
+                    if not 0<size<=180:raise ValueError
+                    code,result=live_scale.command(json.loads(self.rfile.read(size)))
+                    return self.send_json(result,code)
+                except (TypeError,ValueError,OSError):
+                    return self.send_json({'error':'Invalid request.'},400)
             benchmark = benchmark_enabled and route == '/api/benchmark-orders'
-            if not benchmark and route not in {'/api/events','/api/operations','/api/simulation/start','/api/simulation/stop','/api/checkout','/api/classroom-order','/api/classroom-open','/api/classroom-close'}:
+            gps = route in {'/api/gps-host', '/api/gps-demo'}
+            if not benchmark and not gps and route not in {'/api/events','/api/operations','/api/simulation/start','/api/simulation/stop','/api/checkout','/api/classroom-order','/api/classroom-open','/api/classroom-close'}:
                 return self.send_json({'error':'Unknown route'}, 404)
             self.connection.settimeout(15)
             try:
                 size = int(self.headers.get('Content-Length', '0'))
                 body_limit = event_body_size if route == '/api/events' else MAX_BODY
+                if gps:
+                    body_limit = 256
+                    if not 0 < size <= body_limit:
+                        return self.send_json({'error': 'Expected a presenter request of up to 256 bytes.'}, 413)
+                    if self.headers.get_content_type() != 'application/json' or self.path != route:
+                        return self.send_json({'error': 'Invalid presenter request.'}, 400)
+                    if route == '/api/gps-host' and self.headers.get('X-Atlas-Host') != 'present':
+                        return self.send_json({'error': 'Use the host dashboard.'}, 403)
                 if not 0 < size <= body_limit:
                     return self.send_json({'error':f'Body required, maximum {body_limit // 2**20} MiB'}, 413)
                 raw = self.rfile.read(size)
                 if len(raw) != size:
                     raise ValueError('Incomplete body')
                 data = json.loads(raw)
+                if gps:
+                    try:
+                        if route == '/api/gps-host':
+                            if not isinstance(data, dict) or set(data) != {'action'}:
+                                return self.send_json({'error': 'Invalid host action.'}, 400)
+                            code, result = gps_demo.manage(data['action'])
+                        else:
+                            if isinstance(data, dict) and data.get('action') in ('fleet_tick', 'fleet_view'):
+                                if (not local_host or self.headers.get('Host') != local_host
+                                        or self.headers.get('Origin') != 'http://' + local_host):
+                                    return self.send_json({'error': 'Use the local demo.'}, 403)
+                            code, result = gps_demo.command(data)
+                        return self.send_json(result, code)
+                    except (OSError, Unavailable, Full):
+                        return self.send_json({'error': 'Check the Atlas host and retry the same step.'}, 503)
                 if benchmark:
                     result = store.accept(order_batch(data, demo_catalog(ch)))
                     return self.send_json(result, 202 if result['accepted'] else 200)
@@ -218,6 +264,8 @@ def make_handler(store, ch, publisher, simulator, event_batch_size=MAX_BATCH):
                         return self.send_json(classroom.snapshot(q['room_id'][0]))
                     except LookupError as error:
                         return self.send_json({'error':str(error)},404)
+                if live_scale and self.path == '/api/live-scale':
+                    return self.send_json(live_scale.view())
                 if parsed.path == '/health':
                     store.check_broker()
                     ch.query('SELECT 1')
