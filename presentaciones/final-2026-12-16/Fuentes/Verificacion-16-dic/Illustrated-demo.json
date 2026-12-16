@@ -1,0 +1,60 @@
+{
+  "gps": {
+    "run": "b846e84a-f4ff-4730-9a63-cb6aaf147cc1",
+    "event": "2d2a8c3d-ce51-46d0-8ec8-28226261c7fb",
+    "first": 202,
+    "retry": 200,
+    "retryAccepted": 0,
+    "counts": {
+      "physical": 1,
+      "distinct_ids": 1,
+      "matches": 1
+    },
+    "n": 50002,
+    "ids": 50002,
+    "fleet": 501,
+    "target_rows": 1,
+    "live_counts": [
+      5002,
+      10002,
+      15002,
+      20002,
+      25002,
+      30002,
+      35002,
+      40002,
+      45002,
+      50002
+    ]
+  },
+  "hybrid": [
+    {
+      "run": "adb4013d-d407-4571-b563-a3dae8ef0c8c",
+      "n": 50000,
+      "ids": 50000,
+      "duplicates": 0,
+      "api": 10000,
+      "direct": 40000,
+      "delivered": 2000,
+      "visible_s": 5.781,
+      "elapsed": 5.829
+    },
+    {
+      "run": "36166ffb-a27d-4053-b2bb-ed6de77746dd",
+      "n": 50000,
+      "ids": 50000,
+      "duplicates": 0,
+      "api": 10000,
+      "direct": 40000,
+      "delivered": 2000,
+      "visible_s": 4.749,
+      "elapsed": 4.825
+    }
+  ],
+  "navigation": {
+    "gps_found": true,
+    "slide_9_to_10": true,
+    "delay_between_presses_ms": 800
+  },
+  "storage": "ClickHouse physical rows without FINAL"
+}
